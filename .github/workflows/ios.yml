@@ -1,6 +1,6 @@
 # Builds the Basic Diag Companion iPhone app (Capacitor) on GitHub's Macs. Same setup as the 10mm repo.
 #  - Pull requests: a quick compile check for the iPhone simulator (no Apple account needed).
-#  - main, or "Run workflow" by hand: once the Apple secrets below are added, it signs the app
+#  - main (native changes only; web changes go out as live updates), or "Run workflow" by hand: it signs the app
 #    and uploads it to App Store Connect, where it shows up in TestFlight a few minutes later.
 # Repo secrets (Settings → Secrets and variables → Actions). Use the SAME values as the 10mm repo,
 # so this build reuses that app's App Store certificate:
@@ -12,9 +12,11 @@ name: iPhone app
 on:
   pull_request:
     paths: ["index.html", "privacy.html", "support.html", "icon.svg", "app/**", "assets/**", "ci/**", "scripts/**", "package.json", "capacitor.config.json", ".github/workflows/ios.yml"]
+  # Web-only changes (index.html, text, fixes) reach phones as live updates (live-update.yml), so a new
+  # App Store build is only made automatically when native parts change. Run it by hand for any other release.
   push:
     branches: [main]
-    paths: ["index.html", "privacy.html", "support.html", "icon.svg", "app/**", "assets/**", "ci/**", "scripts/**", "package.json", "capacitor.config.json", ".github/workflows/ios.yml"]
+    paths: ["assets/**", "ci/**", "package.json", "capacitor.config.json", ".github/workflows/ios.yml"]
   workflow_dispatch:
     inputs:
       upload:
@@ -48,6 +50,7 @@ jobs:
       - name: App files (www/)
         run: |
           node scripts/prepare-web.mjs
+          node scripts/live-version.mjs
           ls -R www | head -40
       - name: Make the Xcode project
         run: |

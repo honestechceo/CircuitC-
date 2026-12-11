@@ -9,5 +9,15 @@
   "ios": {
     "backgroundColor": "#111923",
     "contentInset": "never"
+  },
+  "plugins": {
+    "CapacitorUpdater": {
+      "autoUpdate": false,
+      "resetWhenUpdate": true,
+      "autoDeletePrevious": true,
+      "autoDeleteFailed": true,
+      "statsUrl": "",
+      "appReadyTimeout": 15000
+    }
   }
 }

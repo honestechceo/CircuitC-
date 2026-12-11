@@ -2,6 +2,7 @@
 // The website (GitHub Pages) is untouched; only the app copy changes:
 //  - fonts and the PDF viewer are bundled so everything works with no signal
 //  - native.js adds the iPhone features (share/save exports, print to PDF, automatic backup, haptics)
+//  - live.js checks for live (over-the-air) updates of these web files
 //  - app.css handles the notch / status bar
 // Usage: node scripts/prepare-web.mjs   (run after `npm install`)
 import { mkdir, copyFile, rm, readFile, writeFile, access } from 'node:fs/promises';
@@ -18,6 +19,7 @@ await mkdir(join(dest, 'vendor/pdfjs'), { recursive: true });
 
 for (const f of ['index.html', 'privacy.html', 'support.html', 'icon.svg']) await copyFile(join(root, f), join(dest, f));
 await copyFile(join(root, 'app/native.js'), join(dest, 'native.js'));
+await copyFile(join(root, 'app/live.js'), join(dest, 'live.js'));
 await copyFile(join(nm, '@capacitor/core/dist/capacitor.js'), join(dest, 'capacitor.js'));
 
 // fonts (Barlow + Barlow Condensed) from Fontsource; falls back to the system font if a file is missing
@@ -54,7 +56,7 @@ swap('<meta name="viewport" content="width=device-width,initial-scale=1">',
      '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">');
 swap('<link rel="manifest" href="./manifest.webmanifest">', '');
 const appCss = (await readFile(join(root, 'app/app.css'), 'utf8')).replace(/\s*\n\s*/g, '');
-html = html.replace('<head>', `<head><script>document.documentElement.classList.add('native')</script><script src="capacitor.js"></script><script src="native.js"></script><style id="app-css">${appCss}</style>`);
+html = html.replace('<head>', `<head><script>document.documentElement.classList.add('native')</script><script src="capacitor.js"></script><script src="native.js"></script><script src="live.js"></script><style id="app-css">${appCss}</style>`);
 if (/fonts\.googleapis|cdn\.jsdelivr/.test(html)) throw new Error('prepare-web: an online-only link is still in index.html');
 await writeFile(join(dest, 'index.html'), html);
 
