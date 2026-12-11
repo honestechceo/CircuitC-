@@ -1,0 +1,23 @@
+{
+  "name": "basic-diag-companion",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Basic Diag Companion iPhone build (Capacitor). The website itself needs none of this.",
+  "scripts": {
+    "www": "node scripts/prepare-web.mjs",
+    "sync": "node scripts/prepare-web.mjs && npx cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^8.6.0",
+    "@capacitor/filesystem": "^8.0.0",
+    "@capacitor/haptics": "^8.0.2",
+    "@capacitor/ios": "^8.6.0",
+    "@capacitor/share": "^8.0.0",
+    "@fontsource/barlow": "^5.0.0",
+    "@fontsource/barlow-condensed": "^5.0.0",
+    "pdfjs-dist": "4.10.38"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.0"
+  }
+}

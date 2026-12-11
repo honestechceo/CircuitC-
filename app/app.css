@@ -1,0 +1,5 @@
+/* iPhone app only (added by scripts/prepare-web.mjs). */
+html.native body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:#111923;z-index:99990;pointer-events:none}
+html.native header.top{padding-top:env(safe-area-inset-top)}
+html.native body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);-webkit-tap-highlight-color:transparent}
+html.native #bdcfirst{padding-top:max(20px,env(safe-area-inset-top))}

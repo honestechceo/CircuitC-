@@ -1,0 +1,13 @@
+{
+  "appId": "com.honestech.basicdiag",
+  "appName": "Basic Diag Companion",
+  "webDir": "www",
+  "server": {
+    "iosScheme": "capacitor"
+  },
+  "backgroundColor": "#111923",
+  "ios": {
+    "backgroundColor": "#111923",
+    "contentInset": "never"
+  }
+}
