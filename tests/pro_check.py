@@ -88,7 +88,7 @@ with sync_playwright() as p:
     J(pg,"document.getElementById('qzLen').value='0';document.getElementById('qzStart').click()"); n=0
     while J(pg,"document.querySelectorAll('#qzBox .qopt[data-ok=\"1\"]').length") and n<100:
         J(pg,"document.querySelector('#qzBox .qopt[data-ok=\"1\"]').click();document.getElementById('qzNext').click()"); n+=1
-    ok('Pro: full 80-question quiz runs to the end', n==80 and '80 of 80' in J(pg,"document.getElementById('qzBox').textContent"), n)
+    ok('Pro: full 90-question quiz runs to the end', n==90 and '90 of 90' in J(pg,"document.getElementById('qzBox').textContent"), n)
     J(pg,"document.getElementById('qzCards').click()"); pg.wait_for_timeout(200)
     fc=lambda: J(pg,"(document.getElementById('fcCard')||{}).textContent||'NONE: '+document.getElementById('qzBox').textContent.slice(0,120)")
     t1=fc(); J(pg,"document.getElementById('fcCard')&&document.getElementById('fcCard').click()"); t2=fc(); J(pg,"document.getElementById('fcNext')&&document.getElementById('fcNext').click()"); t3=fc()

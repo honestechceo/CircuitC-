@@ -41,6 +41,9 @@ Pick what you want to measure and the app shows the dial setting, which jacks to
 ELECTRICAL TESTS
 Step-by-step procedures, each with an "In plain words" summary, the tools you need, good and problem readings, and a pro tip: voltage drop, short to ground, open circuit, short to power, grounds, parasitic draw (plus how to fix the draw once you find it), relays, 3-wire sensors, CAN bus, battery and charging, starter circuits, intermittent faults and resistance checks.
 
+FUEL TRIMS, O2 AND A/F SENSORS
+Learn how and when to read short- and long-term fuel trims, what each pattern points to (vacuum leak, MAF, fuel delivery, one bank or both), and how to test O2 and wideband A/F sensors. Includes a lean/rich code (P0171–P0175) symptom path.
+
 COMPONENT TESTS AND WIRE REPAIR
 Wheel speed sensors, crank and cam sensors, fuel injectors, ignition coils, solenoids and motors. Plus the right way to splice a wire, release and re-pin terminals, check terminal tension, and repair CAN twisted-pair wiring.
 
@@ -54,7 +57,7 @@ CUSTOMER TEST REPORT
 Enter your battery, charging, draw and voltage drop readings. Each one is checked against normal ranges as you type, and you get a clean report with your shop name to print, save as a PDF, or text to the customer.
 
 SCHEMATICS LAB
-Practice safely with a relay workbench, circuit and CAN network simulators, an oscilloscope academy, a no-start assistant, freeze frame and scan data guides, a case library, learning paths, and an 80-question practice quiz that explains every answer.
+Practice safely with a relay workbench, circuit and CAN network simulators, an oscilloscope academy, a no-start assistant, freeze frame and scan data guides, a case library, learning paths, and a 90-question practice quiz that explains every answer.
 
 VEHICLE CASE WORKSPACE
 Import a wiring diagram photo or PDF page you're authorized to use, mark numbered test points, log measurements and get next-check suggestions. Everything stays on your device, with an automatic on-device backup.
