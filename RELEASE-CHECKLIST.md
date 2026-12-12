@@ -27,7 +27,8 @@ The website (GitHub Pages) keeps working exactly as before; the app build only a
    - Airplane mode: the app still works, and PDF import still opens.
    - Workspace: import a diagram photo, place points, save a case, Export case (share sheet), Print report / PDF, Delete case.
    - Rotate the phone with a diagram open.
-6. **Fill in the listing** from `store/STORE-LISTING.md`, upload the screenshots, choose the TestFlight build and submit for review.
+6. **Create the in-app purchase** "Basic Diag Pro" (`com.honestech.basicdiag.pro`, Non-Consumable, $4.99, Family Sharing on). Details are at the bottom of `store/STORE-LISTING.md`. Add it to the version before submitting.
+7. **Fill in the listing** from `store/STORE-LISTING.md`, upload the screenshots, choose the TestFlight build and submit for review.
 
 ## Later ideas (not needed for 1.0)
 - iPad layout and iPad screenshots.
