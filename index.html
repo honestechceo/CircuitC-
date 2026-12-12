@@ -37,12 +37,13 @@ const PRODUCT='com.honestech.basicdiag.pro', FREE_REPORTS=3;
 const C=window.Capacitor, NATIVE=!!(C&&C.isNativePlatform&&C.isNativePlatform()&&C.registerPlugin);
 const Store=NATIVE?C.registerPlugin('NativePurchases'):null;
 const st={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
-let pro=st.get('bdc-pro')==='1', price='$4.99', busy=false, doneAt=0;
+let pro=st.get('bdc-pro')==='1', price='$4.99', busy=false, doneAt=0, found=false, lastErr='';
 const listeners=[];
 function setPro(v){pro=!!v;st.set('bdc-pro',pro?'1':'0');listeners.forEach(f=>{try{f(pro)}catch(e){}})}
 const owns=list=>(list||[]).some(x=>(x.productIdentifier||x.productId)===PRODUCT);
+async function loadProduct(){try{const r=await Store.getProducts({productIdentifiers:[PRODUCT],productType:'inapp'});const pr=r&&r.products&&r.products[0];if(pr){found=true;if(pr.priceString)price=pr.priceString;listeners.forEach(f=>{try{f(pro)}catch(e){}})}else lastErr='not found'}catch(e){lastErr=String((e&&(e.message||e.code))||e)}return found}
 async function init(){if(!NATIVE)return;try{const s=await Store.isBillingSupported();if(!s||!s.isBillingSupported)return;
- try{const r=await Store.getProducts({productIdentifiers:[PRODUCT],productType:'inapp'});if(r&&r.products&&r.products[0]&&r.products[0].priceString){price=r.products[0].priceString;listeners.forEach(f=>{try{f(pro)}catch(e){}})}}catch(e){}
+ await loadProduct();
  try{const r=await Store.getPurchases({productType:'inapp'});if(owns(r&&r.purchases))setPro(true)}catch(e){}}catch(e){}}
 function usedReports(){try{return JSON.parse(st.get('bdc-pro-reports')||'[]')}catch(e){return[]}}
 const hash=s=>{let x=5381;for(let i=0;i<s.length;i++)x=((x<<5)+x+s.charCodeAt(i))|0;return String(x>>>0)};
@@ -56,8 +57,9 @@ window.BDCPro={
  allowReport(text,key){if(pro)return true;const u=usedReports(),k=hash(key||text);if(u.includes(k))return true;if(u.length<FREE_REPORTS){u.push(k);st.set('bdc-pro-reports',JSON.stringify(u));listeners.forEach(f=>{try{f(pro)}catch(e){}});return true}this.paywall('You\'ve used your '+FREE_REPORTS+' free customer reports.');return false},
  paywall(why){window.dispatchEvent(new CustomEvent('bdc-paywall',{detail:why||''}))},
  async buy(){if(!NATIVE)return{ok:false,msg:'Pro is part of the Basic Diag Companion iPhone app.'};if(busy||Date.now()-doneAt<1500)return{ok:false,msg:''};busy=true;
-  try{const t=await Store.purchaseProduct({productIdentifier:PRODUCT,productType:'inapp',quantity:1});if(t&&(t.transactionId||t.productIdentifier)){setPro(true);return{ok:true,msg:'Pro unlocked. Thank you!'}}return{ok:false,msg:'Purchase not completed.'}}
-  catch(e){return{ok:false,msg:'Purchase cancelled. No charge was made.'}}finally{busy=false;doneAt=Date.now()}},
+  try{if(!found&&!(await loadProduct()))return{ok:false,msg:'The App Store isn\'t offering Basic Diag Pro yet. Please try again in a few minutes. No charge was made.'+(lastErr&&lastErr!=='not found'?' ('+lastErr+')':'')};
+   const t=await Store.purchaseProduct({productIdentifier:PRODUCT,productType:'inapp',quantity:1});if(t&&(t.transactionId||t.productIdentifier)){setPro(true);return{ok:true,msg:'Pro unlocked. Thank you!'}}return{ok:false,msg:'Purchase not completed. No charge was made.'}}
+  catch(e){const m=String((e&&(e.message||e.code))||e);if(/cancel/i.test(m))return{ok:false,msg:'Purchase cancelled. No charge was made.'};return{ok:false,msg:'The App Store couldn\'t finish the purchase. No charge was made. ('+m.slice(0,120)+')'}}finally{busy=false;doneAt=Date.now()}},
  async restore(){if(!NATIVE)return{ok:false,msg:'Restore works in the iPhone app.'};if(busy)return{ok:false,msg:''};busy=true;
   try{let err=null;try{await Store.restorePurchases()}catch(e){err=e}let has=false;try{const r=await Store.getPurchases({productType:'inapp'});has=owns(r&&r.purchases)}catch(e){if(!err)err=e}
    if(has){setPro(true);return{ok:true,msg:'Purchase restored. Pro is unlocked.'}}if(err)return{ok:false,msg:'Could not reach the App Store. Try again.'};return{ok:false,msg:'No Pro purchase found for this Apple ID.'}}
@@ -848,11 +850,11 @@ $('proBuy').addEventListener('click',async()=>{if(!P.native){$('proMsg').textCon
 $('proRestore').addEventListener('click',async()=>{$('proMsg').textContent='Checking your purchases…';const r=await P.restore();if(r.msg)$('proMsg').textContent=r.msg;if(r.ok)setTimeout(()=>sheet.hidden=true,1200)});
 // lock Pro cards in the Lab
 const cards=[...document.querySelectorAll('#p-lab details.card')].filter(c=>PRO_CARDS.includes((c.querySelector('summary h3')||{}).textContent));
-cards.forEach(c=>{const tag=c.querySelector('summary .tag');if(tag){tag.textContent='Pro';tag.classList.add('pro-tag')}const body=c.querySelector('.body');if(!body)return;const first=body.querySelector(':scope>p');if(first)first.classList.add('pro-keep');const box=document.createElement('div');box.className='pro-box';box.innerHTML='<p><b>This tool is part of Basic Diag Pro.</b></p><button type="button" class="pro-btn">See what\'s included</button>';box.querySelector('button').addEventListener('click',()=>open(''));body.appendChild(box)});
+cards.forEach(c=>{let tag=c.querySelector('summary .tag');const sm=c.querySelector('summary');if(!tag&&sm){tag=document.createElement('span');tag.className='tag';const h3=sm.querySelector('h3');if(h3)h3.after(tag);else sm.appendChild(tag)}if(tag){tag.textContent='Pro';tag.classList.add('pro-tag')}const body=c.querySelector('.body');if(!body)return;const first=body.querySelector(':scope>p');if(first)first.classList.add('pro-keep');const box=document.createElement('div');box.className='pro-box';box.innerHTML='<p><b>This tool is part of Basic Diag Pro.</b></p><button type="button" class="pro-btn">See what\'s included</button>';box.querySelector('button').addEventListener('click',()=>open(''));body.appendChild(box)});
 // Academy: lesson 1 is free
 const lesson=$('academyLesson');if(lesson){[...lesson.options].forEach((o,i)=>{if(i>0)o.dataset.label=o.textContent});document.addEventListener('change',e=>{if(e.target===lesson&&!P.isPro()&&lesson.value!=='0'){lesson.value='0';open('Lesson 1 is free. The other lessons are part of Pro.')}},true)}
 // customer report counter
-function sync(){const pro=P.isPro();cards.forEach(c=>c.classList.toggle('pro-locked',!pro));cards.forEach(c=>{const b=c.querySelector('.pro-box');if(b)b.hidden=pro});
+function sync(){const pro=P.isPro();cards.forEach(c=>c.classList.toggle('pro-locked',!pro));cards.forEach(c=>{const t=c.querySelector('summary .pro-tag');if(t)t.hidden=pro});cards.forEach(c=>{const b=c.querySelector('.pro-box');if(b)b.hidden=pro});
  if(lesson)[...lesson.options].forEach((o,i)=>{if(i>0)o.textContent=o.dataset.label+(pro?'':' (Pro)')});
  const f=$('crFree');if(f)f.textContent=pro?'':(P.freeReportsLeft()?`Free reports left: ${P.freeReportsLeft()} of 3. Basic Diag Pro gives you unlimited reports.`:'Your free reports are used up. Basic Diag Pro gives you unlimited reports.');
  const s=$('proStatus');if(s)s.textContent=pro?'Pro is unlocked on this device. Thank you!':(P.native?'Pro unlocks all Lab tools, unlimited customer reports, unlimited saved cases and every quiz.':'Pro is part of the iPhone app.');
