@@ -864,6 +864,20 @@ P.onChange(sync);sync();
 const u=$('proUnlockBtn');if(u)u.addEventListener('click',()=>open(''));
 const rb=$('proRestoreBtn');if(rb)rb.addEventListener('click',async()=>{const s=$('proStatus');s.textContent='Checking your purchases…';const r=await P.restore();s.textContent=r.msg||'';if(r.ok)sync()});
 })();</script>
+<script>(()=>{
+// When someone taps a card to open it, scroll so the card's title sits just under the header
+let tapped=null;
+document.addEventListener('click',e=>{const s=e.target.closest&&e.target.closest('details.card>summary');if(s&&!e.target.closest('.star,.term'))tapped=s.parentElement},true);
+document.addEventListener('toggle',e=>{const c=e.target;if(c!==tapped||!c.open)return;tapped=null;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  let top=0;document.querySelectorAll('header,.top,.ccnav-top').forEach(el=>{const cs=getComputedStyle(el);if(cs.position==='fixed'||cs.position==='sticky'){const r=el.getBoundingClientRect();if(r.top<=1&&r.bottom>top)top=r.bottom}});
+  const r=c.getBoundingClientRect(),vh=window.innerHeight;
+  // already in a good spot: title near the top and the content visible
+  if(r.top>=top-2&&r.top<=top+vh*0.25)return;
+  const smooth=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({top:Math.max(0,window.scrollY+r.top-top-8),behavior:smooth?'smooth':'auto'});
+ }))},true);
+})();</script>
 <div id="termtip" role="dialog" aria-live="polite" hidden><b id="termtiph"></b><p id="termtipp"></p><button type="button" id="termtipx">Got it</button></div>
 <script>(()=>{const G=window.BDC_GLOSSARY;if(!G)return;
 const def=Object.fromEntries(G.map(g=>[g[0].toLowerCase(),g]));
