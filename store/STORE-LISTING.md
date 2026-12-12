@@ -54,7 +54,7 @@ CUSTOMER TEST REPORT
 Enter your battery, charging, draw and voltage drop readings. Each one is checked against normal ranges as you type, and you get a clean report with your shop name to print, save as a PDF, or text to the customer.
 
 SCHEMATICS LAB
-Practice safely with a relay workbench, circuit and CAN network simulators, an oscilloscope academy, a no-start assistant, freeze frame and scan data guides, a case library, learning paths, and a 40-question practice quiz with explanations.
+Practice safely with a relay workbench, circuit and CAN network simulators, an oscilloscope academy, a no-start assistant, freeze frame and scan data guides, a case library, learning paths, and an 80-question practice quiz that explains every answer.
 
 VEHICLE CASE WORKSPACE
 Import a wiring diagram photo or PDF page you're authorized to use, mark numbered test points, log measurements and get next-check suggestions. Everything stays on your device, with an automatic on-device backup.
