@@ -25,31 +25,43 @@ mechanic,technician,automotive,voltage drop,parasitic,wiring,relay,CAN bus,multi
 
 ## Promotional text (max 170, can be changed any time without review)
 
-Find the fault, follow the circuit. Step-by-step electrical tests, symptom paths, specs, calculators and practice simulators for automotive technicians.
+Electrical diagnosis made simple: step-by-step tests, a meter setup guide, symptom paths, specs and customer test reports for automotive technicians.
 
 ## Description
 
 ```
-Basic Diag Companion is a pocket electrical diagnostic guide for automotive technicians. Use it in the bay to pick the right test, place your meter leads correctly, and know what a good reading looks like.
+Basic Diag Companion is a pocket electrical diagnostic guide for automotive technicians, written so even a brand-new tech can follow it. Pick the right test, set up your meter, place your leads correctly, and know what a good reading looks like.
+
+START HERE
+New to electrical work? Two Start Here cards explain the basics (power, path, load and ground) and how to use a multimeter. Tap any underlined word for a plain-English definition, anywhere in the app.
+
+WHICH METER SETTING?
+Pick what you want to measure and the app shows the dial setting, which jacks to use, where the red and black leads go, what the circuit should be doing, and what a good reading looks like. 16 common measurements, from voltage drop to fuse millivolts to CAN resistance.
 
 ELECTRICAL TESTS
-Step-by-step procedures with what each test finds, the tools you need, good and bad values, and pro tips: voltage drop, short to ground, open circuit, short to power, ground circuits, parasitic draw, relays, 3-wire sensors, CAN bus, battery and charging, starter circuits, intermittent faults and resistance checks. An interactive lead guide shows exactly where the red and black leads go.
+Step-by-step procedures, each with an "In plain words" summary, the tools you need, good and problem readings, and a pro tip: voltage drop, short to ground, open circuit, short to power, grounds, parasitic draw (plus how to fix the draw once you find it), relays, 3-wire sensors, CAN bus, battery and charging, starter circuits, intermittent faults and resistance checks.
+
+COMPONENT TESTS AND WIRE REPAIR
+Wheel speed sensors, crank and cam sensors, fuel injectors, ignition coils, solenoids and motors. Plus the right way to splice a wire, release and re-pin terminals, check terminal tension, and repair CAN twisted-pair wiring.
 
 SYMPTOM PATHS
-Start from the complaint and work cheapest-and-fastest first: component dead, fuse keeps blowing, battery dies overnight, dim or slow, click/no crank, U-codes and module communication, intermittent faults, plus engine noise, drivetrain, tire and alignment, suspension and rattle worksheets.
+Start from the complaint and work cheapest-and-fastest first: part doesn't work, fuse keeps blowing, battery dies overnight, dim or slow, click/no crank, U-codes, lights, power windows, blower motor, cooling fan, horn, fuel pump, plus engine noise, drivetrain, tire, alignment, suspension and rattle worksheets.
 
 SPECS AND CALCULATORS
-Battery state of charge, charging and cranking values, voltage drop limits, parasitic draw limits, ISO relay pin-out, OBD-II/CAN pins, blade fuse colors, wire color codes and a fuse millivolt-to-milliamp table. Calculators for Ohm's law, voltage drop pass/fail, fuse mV to current draw, time until a draw causes a no-start, and wire gauge.
+Battery state of charge, charging and cranking values, voltage drop limits, draw limits, common draw causes and fixes, relay and OBD-II pinouts, fuse colors, wire color codes and a fuse millivolt-to-milliamp table. Calculators for Ohm's law, voltage drop pass/fail, fuse mV to current draw, time until a draw causes a no-start, and wire gauge.
+
+CUSTOMER TEST REPORT
+Enter your battery, charging, draw and voltage drop readings. Each one is checked against normal ranges as you type, and you get a clean report with your shop name to print, save as a PDF, or text to the customer.
 
 SCHEMATICS LAB
-Practice safely with a relay workbench, circuit simulator, oscilloscope and CAN network simulators, wiring diagram reading guides, a no-start assistant, freeze-frame and scan-tool data guides, a sensor and component testing library, and learning paths by skill level.
+Practice safely with a relay workbench, circuit and CAN network simulators, an oscilloscope academy, a no-start assistant, freeze frame and scan data guides, a case library, learning paths, and a 40-question practice quiz with explanations.
 
 VEHICLE CASE WORKSPACE
-Import a wiring diagram photo or PDF page you're authorized to use, mark numbered test points, log measurements and get next-check suggestions. Share cases from the share sheet or print/save a PDF report. Everything stays on your device, with an automatic on-device backup.
+Import a wiring diagram photo or PDF page you're authorized to use, mark numbered test points, log measurements and get next-check suggestions. Everything stays on your device, with an automatic on-device backup.
 
 FREE: every test, symptom path, spec, safety card and calculator, the meter setting picker and the glossary. Plus 3 customer reports, 1 saved case, a 10-question quiz and lesson 1 of the Academy to try.
 
-BASIC DIAG PRO (one-time purchase, no subscription): unlimited customer test reports, every Lab tool, unlimited saved cases, every quiz length and glossary flashcards.
+BASIC DIAG PRO (one-time purchase, no subscription): unlimited customer reports, every Lab tool, unlimited saved cases, every quiz length and glossary flashcards.
 
 • Works offline: nothing to download in the bay
 • No account, no ads, no tracking
@@ -83,14 +95,18 @@ Content is educational reference material for professional automotive technician
 
 ## Screenshots
 
-Upload the six images in `store/screenshots-6.9in/` (1320 × 2868, iPhone 6.9-inch). App Store Connect scales them for smaller iPhones. They were rendered from the same page the app uses. Once the TestFlight build is on your phone, you can swap in real screenshots if you prefer.
+Upload the ten images in `store/screenshots-6.9in/` (1320 × 2868, iPhone 6.9-inch) in this order:
 
 1. Home: "What are you working on?"
-2. Voltage drop test, step by step
-3. Relay diagnostic workbench (simulator)
-4. Symptom path: battery dies overnight
-5. Blade fuse colors
-6. Ohm's law calculator
+2. Which meter setting? (voltage drop, ground side)
+3. Voltage drop test in plain words
+4. Customer test report with live results
+5. Symptom path: battery dies overnight
+6. Parasitic draw test
+7. CAN network simulator
+8. Practice quiz
+9. Repairing a broken wire
+10. Words to know glossary
 
 ## In-app purchase (create before submitting)
 
