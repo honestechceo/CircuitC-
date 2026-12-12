@@ -838,13 +838,13 @@ $('qzStart').addEventListener('click',go);$('qzCards').addEventListener('click',
 </div></div>
 <script>(()=>{const P=window.BDCPro;if(!P)return;const $=id=>document.getElementById(id),sheet=$('proSheet');
 const PRO_CARDS=['Interactive circuit simulator','Wiring diagram workspace','No-Start Diagnostic Assistant','Freeze Frame Diagnostic Assistant','Oscilloscope Academy','Vehicle Network Diagnostics','CAN Network Simulator','Scan-tool Data Graphing','Technician Learning Paths','Interactive diagnostic case library','Scan Tool Data List Academy','Sensor & Component Testing Library','Guided Diagnostic Assistant'];
-function label(){$('proBuy').textContent=P.native?'Unlock Pro – '+P.price():'Get the iPhone app';$('proRestore').hidden=!P.native;if(!P.native)$('proFine').textContent='Pro is part of the Basic Diag Companion iPhone app. Tests, symptoms, specs, safety, calculators and the meter picker are free here.'}
+function label(){$('proBuy').textContent=P.native?'Unlock Pro – '+P.price():'Coming soon to the App Store';$('proRestore').hidden=!P.native;if(!P.native)$('proFine').textContent='Pro is part of the Basic Diag Companion iPhone app. Tests, symptoms, specs, safety, calculators and the meter picker are free here.'}
 function open(why){$('proWhy').textContent=why||'';$('proMsg').textContent='';label();sheet.hidden=false;setTimeout(()=>$('proBuy').focus(),50)}
 window.addEventListener('bdc-paywall',e=>open(e.detail));
 $('proClose').addEventListener('click',()=>sheet.hidden=true);
 sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden)sheet.hidden=true});
-$('proBuy').addEventListener('click',async()=>{if(!P.native){$('proMsg').textContent='Search the App Store for "Basic Diag Companion".';return}$('proMsg').textContent='Opening the App Store…';const r=await P.buy();if(r.msg)$('proMsg').textContent=r.msg;if(r.ok)setTimeout(()=>sheet.hidden=true,1200)});
+$('proBuy').addEventListener('click',async()=>{if(!P.native){$('proMsg').textContent='The Basic Diag Companion iPhone app is coming to the App Store soon.';return}$('proMsg').textContent='Opening the App Store…';const r=await P.buy();if(r.msg)$('proMsg').textContent=r.msg;if(r.ok)setTimeout(()=>sheet.hidden=true,1200)});
 $('proRestore').addEventListener('click',async()=>{$('proMsg').textContent='Checking your purchases…';const r=await P.restore();if(r.msg)$('proMsg').textContent=r.msg;if(r.ok)setTimeout(()=>sheet.hidden=true,1200)});
 // lock Pro cards in the Lab
 const cards=[...document.querySelectorAll('#p-lab details.card')].filter(c=>PRO_CARDS.includes((c.querySelector('summary h3')||{}).textContent));
