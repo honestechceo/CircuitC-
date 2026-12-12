@@ -862,7 +862,7 @@ function sync(){const pro=P.isPro();cards.forEach(c=>c.classList.toggle('pro-loc
  const q=$('qzLen');if(q&&q.options.length>2){q.options[1].textContent='20 questions'+(pro?'':' (Pro)');q.options[2].textContent='All questions'+(pro?'':' (Pro)')}}
 P.onChange(sync);sync();
 const u=$('proUnlockBtn');if(u)u.addEventListener('click',()=>open(''));
-const rb=$('proRestoreBtn');if(rb)rb.addEventListener('click',async()=>{const s=$('proStatus');s.textContent='Checking your purchases…';const r=await P.restore();s.textContent=r.msg||'';if(r.ok)sync()});
+const rb=$('proRestoreBtn');if(rb)rb.addEventListener('click',async()=>{const s=$('proStatus');s.textContent='Checking your purchases…';const r=await P.restore();if(r.ok)sync();s.textContent=r.msg||s.textContent});
 })();</script>
 <script>(()=>{
 // When someone taps a card to open it, scroll so the card's title sits just under the header
