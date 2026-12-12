@@ -10,7 +10,7 @@ Copy these fields into App Store Connect (My Apps → Basic Diag Companion → A
 | SKU | basicdiag-ios-1 |
 | Primary category | Reference |
 | Secondary category | Education |
-| Price | Free (suggested for 1.0, to get reviews and feedback first) |
+| Price | Free download, with the Basic Diag Pro in-app purchase ($4.99, one time) |
 | Age rating | 4+ (answer "None" to every content question) |
 | Copyright | 2026 Honestech |
 | Support URL | https://honestechceo.github.io/CircuitC-/support.html |
@@ -47,6 +47,10 @@ Practice safely with a relay workbench, circuit simulator, oscilloscope and CAN 
 VEHICLE CASE WORKSPACE
 Import a wiring diagram photo or PDF page you're authorized to use, mark numbered test points, log measurements and get next-check suggestions. Share cases from the share sheet or print/save a PDF report. Everything stays on your device, with an automatic on-device backup.
 
+FREE: every test, symptom path, spec, safety card and calculator, the meter setting picker and the glossary. Plus 3 customer reports, 1 saved case, a 10-question quiz and lesson 1 of the Academy to try.
+
+BASIC DIAG PRO (one-time purchase, no subscription): unlimited customer test reports, every Lab tool, unlimited saved cases, every quiz length and glossary flashcards.
+
 • Works offline: nothing to download in the bay
 • No account, no ads, no tracking
 
@@ -72,6 +76,7 @@ Native iPhone features to try:
 3) "Print report / PDF" opens the iOS print sheet, where the report can also be shared as a PDF.
 4) Saved cases are backed up automatically to the app's own on-device storage and restored if web storage is cleared.
 5) Light haptic feedback on taps.
+6) In-app purchase "Basic Diag Pro" (com.honestech.basicdiag.pro, non-consumable). To see the paywall: Calculators → Customer test report → Print 4 reports for different vehicles, or Learn → Lab → open "Interactive circuit simulator". "Restore purchase" is on the paywall and in Home → Getting started → Basic Diag Pro.
 
 Content is educational reference material for professional automotive technicians. A safety notice appears on first launch.
 ```
@@ -86,3 +91,21 @@ Upload the six images in `store/screenshots-6.9in/` (1320 × 2868, iPhone 6.9-in
 4. Symptom path: battery dies overnight
 5. Blade fuse colors
 6. Ohm's law calculator
+
+## In-app purchase (create before submitting)
+
+App Store Connect → your app → Monetization → In-App Purchases → **+**
+
+| Field | Value |
+|---|---|
+| Type | Non-Consumable |
+| Reference name | Basic Diag Pro |
+| Product ID | com.honestech.basicdiag.pro |
+| Price | $4.99 (Tier 5) |
+| Family Sharing | Turn on |
+| Display name | Basic Diag Pro |
+| Description | Unlimited reports, all Lab tools and unlimited saved cases. |
+| Review screenshot | Screenshot of the Basic Diag Pro screen in the app |
+| Review notes | Open Learn → Lab → "Interactive circuit simulator" and tap "See what's included" to see the purchase screen. |
+
+Then, on the version page, under **In-App Purchases and Subscriptions**, add Basic Diag Pro, so it's reviewed together with the app.
