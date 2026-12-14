@@ -113,6 +113,15 @@ with sync_playwright() as p:
     pg=ctx.new_page(); pg.goto(U); pg.wait_for_timeout(1200)
     J(pg,"BDCPro.paywall('');document.getElementById('proRestore').click()"); pg.wait_for_timeout(600)
     ok('Restore with nothing bought says so, stays free', (not J(pg,"BDCPro.isPro()")) and 'No Pro purchase' in J(pg,"document.getElementById('proMsg').textContent"))
+    # ================= OFFER CODE REDEEM =================
+    ctx=b.new_context(); ctx.add_init_script(STUB.replace("window.__owned=localStorage.getItem('stub-owned')==='1'","window.__owned=false")+"try{localStorage.setItem('bdc-first-ack-v1','1')}catch(e){};window.open=(u)=>{window.__opened=u}")
+    pg=ctx.new_page(); pg.goto(U); pg.wait_for_timeout(1200)
+    J(pg,"document.documentElement.classList.add('native');BDCPro.paywall('')")
+    ok('Redeem code button shows in the app', J(pg,"getComputedStyle(document.getElementById('proRedeem')).display!=='none'"))
+    J(pg,"document.getElementById('proRedeem').click()")
+    ok('Redeem opens the App Store code page', J(pg,"window.__opened")=='https://apps.apple.com/redeem')
+    J(pg,"window.__owned=true;document.dispatchEvent(new Event('visibilitychange'))"); pg.wait_for_timeout(1300)
+    ok('Coming back after redeeming unlocks Pro', J(pg,"BDCPro.isPro()"))
     b.close()
 fails=[r for r in res if not r[1]]
 for n,c,i in res: print(('PASS ' if c else 'FAIL ')+n+('' if c else '   '+json.dumps(i)[:300]))
