@@ -54,17 +54,17 @@ SPECS AND CALCULATORS
 Battery state of charge, charging and cranking values, voltage drop limits, draw limits, common draw causes and fixes, relay and OBD-II pinouts, fuse colors, wire color codes and a fuse millivolt-to-milliamp table. Calculators for Ohm's law, voltage drop pass/fail, fuse mV to current draw, time until a draw causes a no-start, and wire gauge.
 
 CUSTOMER TEST REPORT
-Enter your battery, charging, draw and voltage drop readings. Each one is checked against normal ranges as you type, and you get a clean report with your shop name to print, save as a PDF, or text to the customer.
+Enter your battery, charging, draw and voltage drop readings. Each one is checked against normal ranges as you type, and you get a clean report with your shop name to print, save as a PDF, or text to the customer. Pro adds your shop logo and signature.
 
 SCHEMATICS LAB
 Practice safely with a relay workbench, circuit and CAN network simulators, an oscilloscope academy, a no-start assistant, freeze frame and scan data guides, a case library, learning paths, and a 90-question practice quiz that explains every answer.
 
 VEHICLE CASE WORKSPACE
-Import a wiring diagram photo or PDF page you're authorized to use, mark numbered test points, log measurements and get next-check suggestions. Everything stays on your device, with an automatic on-device backup.
+Import a wiring diagram photo or PDF page you're authorized to use. Mark test points with a precision magnifier, trace wires in any color, add notes and attach connector photos. Log measurements and get next-check suggestions. Everything stays on your device, with an automatic on-device backup.
 
 FREE: every test, symptom path, spec, safety card and calculator, the meter setting picker and the glossary. Plus 3 customer reports, 1 saved case, a 10-question quiz and lesson 1 of the Academy to try.
 
-BASIC DIAG PRO (one-time purchase, no subscription): unlimited customer reports, every Lab tool, unlimited saved cases, every quiz length and glossary flashcards.
+BASIC DIAG PRO (one-time purchase, no subscription): unlimited customer reports with your logo and signature, every Lab tool, unlimited saved cases, every quiz length and glossary flashcards.
 
 • Works offline: nothing to download in the bay
 • No account, no ads, no tracking
