@@ -56,7 +56,7 @@ Battery state of charge, charging and cranking values, voltage drop limits, draw
 CUSTOMER TEST REPORT
 Enter your battery, charging, draw and voltage drop readings. Each one is checked against normal ranges as you type, and you get a clean report with your shop name to print, save as a PDF, or text to the customer. Pro adds your shop logo and signature.
 
-SCHEMATICS LAB
+LEARN AND PRACTICE
 Practice safely with a relay workbench, circuit and CAN network simulators, an oscilloscope academy, a no-start assistant, freeze frame and scan data guides, a case library, learning paths, and a 90-question practice quiz that explains every answer.
 
 VEHICLE CASE WORKSPACE
@@ -64,7 +64,7 @@ Import a wiring diagram photo or PDF page you're authorized to use. Mark test po
 
 FREE: every test, symptom path, spec, safety card and calculator, the meter setting picker and the glossary. Plus 3 customer reports, 1 saved case, a 10-question quiz and lesson 1 of the Academy to try.
 
-BASIC DIAG PRO (one-time purchase, no subscription): unlimited customer reports with your logo and signature, every Lab tool, unlimited saved cases, every quiz length and glossary flashcards.
+BASIC DIAG PRO (one-time purchase, no subscription): unlimited customer reports with your logo and signature, every tool marked Pro, unlimited saved cases, every quiz length and glossary flashcards.
 
 • Works offline: nothing to download in the bay
 • No account, no ads, no tracking
@@ -86,12 +86,12 @@ Answer **"No, we do not collect data from this app."** The result is "Data Not C
 No sign-in is needed. Everything works offline.
 
 Native iPhone features to try:
-1) Home → Workspace: use "Upload wiring diagram image or PDF" to choose a photo, take one with the camera, or pick a PDF (camera/photo permission prompts appear). Tap the diagram to place test points, add a measurement, then tap "Save case".
+1) Home → Vehicle cases: use "Upload wiring diagram image or PDF" to choose a photo, take one with the camera, or pick a PDF (camera/photo permission prompts appear). Tap the diagram to place test points, add a measurement, then tap "Save case".
 2) "Export case" opens the iOS share sheet (Save to Files, AirDrop, Mail).
 3) "Print report / PDF" opens the iOS print sheet, where the report can also be shared as a PDF.
 4) Saved cases are backed up automatically to the app's own on-device storage and restored if web storage is cleared.
 5) Light haptic feedback on taps.
-6) In-app purchase "Basic Diag Pro" (com.honestech.basicdiag.pro, non-consumable). To see the paywall: Calculators → Customer test report → Print 4 reports for different vehicles, or Learn → Lab → open "Interactive circuit simulator". "Restore purchase" is on the paywall and in Home → Getting started → Basic Diag Pro.
+6) In-app purchase "Basic Diag Pro" (com.honestech.basicdiag.pro, non-consumable). To see the paywall: Calculators → Customer test report → Print 4 reports for different vehicles, or Learn → open "Interactive circuit simulator". "Restore purchase" is on the paywall and in Home → Getting started → Basic Diag Pro.
 
 Content is educational reference material for professional automotive technicians. A safety notice appears on first launch.
 ```
@@ -123,8 +123,8 @@ App Store Connect → your app → Monetization → In-App Purchases → **+**
 | Price | $4.99 (Tier 5) |
 | Family Sharing | Turn on |
 | Display name | Basic Diag Pro |
-| Description | Unlimited reports, all Lab tools and unlimited saved cases. |
-| Review screenshot | Screenshot of the Basic Diag Pro screen in the app |
-| Review notes | Open Learn → Lab → "Interactive circuit simulator" and tap "See what's included" to see the purchase screen. |
+| Description (max 45) | All tools, unlimited reports and saved cases |
+| Review screenshot | Upload `store/pro-review-screenshot.png` |
+| Review notes | Open Learn → "Interactive circuit simulator" and tap "See what's included" to see the purchase screen. |
 
 Then, on the version page, under **In-App Purchases and Subscriptions**, add Basic Diag Pro, so it's reviewed together with the app.
