@@ -16,6 +16,9 @@ const exists = p => access(p).then(() => true, () => false);
 await rm(dest, { recursive: true, force: true });
 await mkdir(join(dest, 'vendor/fonts'), { recursive: true });
 await mkdir(join(dest, 'vendor/pdfjs'), { recursive: true });
+await mkdir(join(dest, 'app'), { recursive: true });
+await mkdir(join(dest, 'assets'), { recursive: true });
+for(const f of ['app/premium.css','app/premium.js','assets/diagnostic-meter.png','assets/web-icon.png']) await copyFile(join(root,f),join(dest,f));
 
 for (const f of ['index.html', 'privacy.html', 'support.html', 'icon.svg']) await copyFile(join(root, f), join(dest, f));
 await copyFile(join(root, 'app/native.js'), join(dest, 'native.js'));

@@ -1,0 +1,41 @@
+name: Web QA & store previews
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ["index.html", "app/**", "assets/**", "tests/**", "store/**", "scripts/**", ".github/workflows/web-qa.yml"]
+permissions:
+  contents: read
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install browser test tools
+        run: |
+          python -m pip install playwright
+          playwright install --with-deps chromium
+      - name: Start web app
+        run: |
+          python -m http.server 8766 > /tmp/basic-diag-server.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://localhost:8766/index.html -o /dev/null && exit 0; sleep 1; done
+          exit 1
+      - name: Original navigation regression
+        run: python tests/nav_check.py
+      - name: Original Pro flow regression (mock StoreKit)
+        run: python tests/pro_check.py
+      - name: Premium layout regression
+        run: python tests/premium_check.py
+      - name: Generate redesigned store previews
+        run: python store/make_screenshots.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Basic-Diag-store-previews
+          path: |
+            store/screenshots-6.9in/*.png
+            store/pro-review-screenshot.png
+          if-no-files-found: warn

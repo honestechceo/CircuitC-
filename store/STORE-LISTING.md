@@ -100,7 +100,7 @@ Content is educational reference material for professional automotive technician
 
 Upload the ten images in `store/screenshots-6.9in/` (1320 × 2868, iPhone 6.9-inch) in this order:
 
-1. Home: "What are you working on?"
+1. Home: "Find the fault. Verify the fix."
 2. Which meter setting? (voltage drop, ground side)
 3. Voltage drop test in plain words
 4. Customer test report with live results

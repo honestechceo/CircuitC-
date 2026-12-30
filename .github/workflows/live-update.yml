@@ -6,7 +6,7 @@ name: Live update
 on:
   push:
     branches: [main]
-    paths: ["index.html", "privacy.html", "support.html", "icon.svg", "app/**", "scripts/prepare-web.mjs", "scripts/live-version.mjs", "scripts/live-files.mjs"]
+    paths: ["index.html", "privacy.html", "support.html", "icon.svg", "app/**", "assets/**", "scripts/prepare-web.mjs", "scripts/live-version.mjs", "scripts/live-files.mjs"]
   workflow_dispatch:
 concurrency:
   group: live-update
