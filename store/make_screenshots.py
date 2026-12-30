@@ -3,12 +3,13 @@
 import pathlib
 from playwright.sync_api import sync_playwright
 OUT=pathlib.Path(__file__).parent; U='http://localhost:8766/'
+(OUT/'screenshots-6.9in').mkdir(exist_ok=True)
 STUB="""localStorage.setItem('bdc-first-ack-v1','1');window.Capacitor={isNativePlatform:()=>true,registerPlugin:n=>new Proxy({},{get:(_,m)=>async()=>m==='isBillingSupported'?{isBillingSupported:true}:m==='getProducts'?{products:[{identifier:'com.honestech.basicdiag.pro',priceString:'$4.99'}]}:m==='getPurchases'?{purchases:OWN?[{productIdentifier:'com.honestech.basicdiag.pro'}]:[]}:{}})};"""
 with sync_playwright() as p:
     b=p.chromium.launch()
     def page(view,own=False):
         c=b.new_context(viewport={'width':440,'height':956},device_scale_factor=3,reduced_motion='reduce'); c.add_init_script(STUB.replace('OWN','true' if own else 'false'))
-        g=c.new_page(); g.goto(U+'#'+view); g.wait_for_timeout(1200); return g
+        g=c.new_page(); g.goto(U+'#'+view); g.wait_for_timeout(1200); g.evaluate("Promise.all([...document.images].filter(i=>i.offsetWidth&&i.src).map(i=>i.decode().catch(()=>{})))"); return g
     def card(g,title):
         g.evaluate("t=>{const c=[...document.querySelectorAll('.panel.on details.card')].find(c=>c.querySelector('h3').textContent.startsWith(t));document.querySelectorAll('.panel.on details.card[open]').forEach(x=>x.open=false);c.open=true;const top=document.querySelector('header.top').getBoundingClientRect().bottom;scrollTo({top:scrollY+c.getBoundingClientRect().top-top-10,behavior:'instant'})}",title); g.wait_for_timeout(500)
     shot=lambda g,n:(g.wait_for_timeout(300),g.screenshot(path=str(OUT/n)),g.context.close())

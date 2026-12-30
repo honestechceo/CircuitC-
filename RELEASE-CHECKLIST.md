@@ -1,35 +1,20 @@
-# Basic Diag Companion — release checklist
+# Basic Diag Companion — 1.0 release checklist
+## Completed in the source package
+- [x] Redesigned dashboard, section cards, search, navigation, dialogs, controls, and themes.
+- [x] Custom meter illustration, matching launcher and splash graphics, native and web assets.
+- [x] Preserved original diagnostic material, storage keys, free limits, bundle ID, StoreKit product ID, report and diagram workflows.
+- [x] Updated offline asset packaging, browser cache, version and store listing.
+- [x] Added automatic browser QA and updated store-preview generation workflow.
+- [x] Checked JS syntax, HTML IDs, route inventory and local assets.
+## Must complete before App Store submission
+- [ ] Run **Web QA & store previews** and resolve any failures. Download and inspect new screenshot PNGs; the old 1.0 screenshots were deliberately removed.
+- [ ] Push the project to the existing repository, keeping its Apple signing secrets configured. Confirm the app version 1.0.0 is appropriate for App Store Connect.
+- [ ] Run **iPhone app** (upload on) to compile, sign and upload to TestFlight. Do not claim a signed build until this succeeds.
+- [ ] On a real iPhone: first run and notice; dark/light, portrait/landscape and compact screen sizes; search, each of ten dashboard routes, clear and resume; offline test guides; training and quiz; vehicle case save/edit/import PDF/photo, trace/markers, export/share, print/PDF, delete and backup restore; accessibility and keyboard.
+- [ ] Test Basic Diag Pro in Apple's sandbox: price, buy, cancel, restore, Family Sharing (if enabled), and free limits. Confirm live in-app purchase product and privacy disclosures.
+- [ ] Have qualified automotive professionals review technical content against OEM information, especially safety-related procedures. The redesign is not a fresh technical validation of all advice.
+- [ ] Verify current public support and privacy-policy URLs. Confirm listing, age rating, pricing, privacy and review notes in App Store Connect. Use final device-matching screenshots.
+- [ ] Submit version and applicable IAP for Apple review when all checks pass.
 
-Version 1.0.0 · iPhone app (Capacitor) built by GitHub Actions, the same way as Where's My 10MM.
-The website (GitHub Pages) keeps working exactly as before; the app build only adds `www/` on the build Mac.
-
-## Done in this repo
-- [x] Placeholder and preview text removed ("AI not connected", "Web preview 0.7"); version shows 1.0.
-- [x] Symptom worksheets (engine noise, drivetrain, tires, alignment, suspension, rattles) display again; their save buttons work, and the page loads with no script errors.
-- [x] One-time safety notice on first launch (OEM info, SRS, high voltage, simulators).
-- [x] Fuse mV → current draw calculator and conversion table; Delete case button.
-- [x] iPhone app build: fonts and PDF viewer bundled (fully offline), notch/status-bar handling, portrait + landscape.
-- [x] Native features: share sheet for exported cases, iOS print sheet / PDF for reports, automatic on-device backup and restore, haptics, camera/photo permission wording.
-- [x] 1024 × 1024 opaque app icon (`assets/icon-only.png`) and launch screen (`assets/splash.png`).
-- [x] Ten 6.9-inch screenshots (`store/screenshots-6.9in/`).
-- [x] Privacy policy and support pages rewritten for the app, with contact email.
-- [x] Listing copy, keywords, privacy answers and review notes (`store/STORE-LISTING.md`).
-
-## Your steps (about 30 minutes)
-1. **Merge the pull request.** The website updates as usual.
-2. **Add the 4 Apple secrets to this repo** (Settings → Secrets and variables → Actions → New repository secret). Copy the same values you used in the 10mm repo: `APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`.
-3. **Create the app in App Store Connect:** My Apps → + → New App → iOS, name "Basic Diag Companion", bundle ID `com.honestech.basicdiag`, SKU `basicdiag-ios-1`.
-   If the bundle ID isn't in the list yet, run the workflow once (step 4). It registers the ID, and then it appears.
-4. **Build and upload:** Actions → "iPhone app" → Run workflow (upload ticked). About 15 minutes later the build appears in TestFlight.
-5. **Test on your iPhone with TestFlight:**
-   - The first-launch notice appears once.
-   - Tests, Symptoms, Specs, Calculators and Learn all open.
-   - Airplane mode: the app still works, and PDF import still opens.
-   - Vehicle cases: import a diagram photo, place points, save a case, Export case (share sheet), Print report / PDF, Delete case.
-   - Rotate the phone with a diagram open.
-6. **Create the in-app purchase** "Basic Diag Pro" (`com.honestech.basicdiag.pro`, Non-Consumable, $4.99, Family Sharing on). Details are at the bottom of `store/STORE-LISTING.md`. Add it to the version before submitting.
-7. **Fill in the listing** from `store/STORE-LISTING.md`, upload the screenshots, choose the TestFlight build and submit for review.
-
-## Later ideas (not needed for 1.0)
-- iPad layout and iPad screenshots.
-- Have a second qualified technician review the diagnostic content against OEM procedures.
+Existing identifiers: `com.honestech.basicdiag`, Pro `com.honestech.basicdiag.pro`.
+No Apple credentials or signed IPA are included.
