@@ -48,7 +48,7 @@ function judge(p,v){
 }
 
 /* ---------- connection: native dongle or demo engine ---------- */
-let mode=null,busy=false,stopPoll=true,protoCAN=true,supported=null,dongle='',live={},msg='',devices=[],scanning=false,codes=null,mil=null;
+let vin=undefined,mode=null,busy=false,stopPoll=true,protoCAN=true,supported=null,dongle='',live={},msg='',devices=[],scanning=false,codes=null,mil=null;
 const HIST=150;
 async function send(cmd,timeout=4){
  if(mode==='demo')return demo(cmd);
@@ -73,10 +73,32 @@ async function init(){
  if(supported.has('20')){const b2=bytesFor(await send('0120'),'41','20');if(b2){add(0x20,b2);if(supported.has('40')){const b3=bytesFor(await send('0140'),'41','40');if(b3)add(0x40,b3)}}}
  const dp=(await send('ATDPN')).replace(/[^0-9A-F]/gi,'').toUpperCase();protoCAN=!dp||/^A?[6-9AB]/.test(dp);
  await readMil();
+ msg='Reading the VIN…';draw();
+ try{vin=await readVin()}catch(_){vin=null}
  msg='';
 }
 async function readMil(){const b=bytesFor(await send('0101'),'41','01');mil=b?{on:!!(b[0]&0x80),count:b[0]&0x7f}:null}
 function decodeDTC(a,b){if(!(a|b))return null;const L='PCBU'[a>>6];return L+((a>>4)&3)+(a&15).toString(16).toUpperCase()+b.toString(16).toUpperCase().padStart(2,'0')}
+
+const WMI={'1G1':'Chevrolet','1GC':'Chevrolet','1GN':'Chevrolet','2G1':'Chevrolet','3G1':'Chevrolet','1G6':'Cadillac','1GY':'Cadillac','1GT':'GMC','1GK':'GMC','3GT':'GMC','1G4':'Buick','5GA':'Buick',
+'1FA':'Ford','1FB':'Ford','1FD':'Ford','1FM':'Ford','1FT':'Ford','2FM':'Ford','3FA':'Ford','3FT':'Ford','1LN':'Lincoln','5LM':'Lincoln','2LM':'Lincoln',
+'1C3':'Chrysler','2C3':'Chrysler','1C4':'Jeep / Dodge','1J4':'Jeep','1J8':'Jeep','1C6':'Ram','3C6':'Ram','3D7':'Ram','1D7':'Dodge','2C4':'Dodge / Chrysler','1B3':'Dodge','2B3':'Dodge',
+'JTH':'Lexus','JTJ':'Lexus','2T2':'Lexus','58A':'Lexus','58B':'Lexus','JT2':'Toyota','JT3':'Toyota','JTD':'Toyota','JTE':'Toyota','JTM':'Toyota','JTN':'Toyota','JTK':'Toyota','JTL':'Toyota','4T1':'Toyota','4T3':'Toyota','4T4':'Toyota','5TD':'Toyota','5TF':'Toyota','5TE':'Toyota','5TB':'Toyota','2T1':'Toyota','2T3':'Toyota','7MU':'Toyota',
+'1HG':'Honda','2HG':'Honda','5FN':'Honda','5J6':'Honda','JHM':'Honda','2HK':'Honda','7FA':'Honda','19U':'Acura','JH4':'Acura','5J8':'Acura',
+'1N4':'Nissan','1N6':'Nissan','3N1':'Nissan','5N1':'Nissan','JN1':'Nissan','JN8':'Nissan','3N6':'Nissan','JNK':'Infiniti','5N3':'Infiniti','JNR':'Infiniti',
+'JF1':'Subaru','JF2':'Subaru','4S3':'Subaru','4S4':'Subaru','KMH':'Hyundai','5NP':'Hyundai','5NM':'Hyundai','KM8':'Hyundai','KMU':'Genesis','KNA':'Kia','KND':'Kia','5XY':'Kia','5XX':'Kia','3KP':'Kia',
+'JM1':'Mazda','JM3':'Mazda','3MZ':'Mazda','WBA':'BMW','WBS':'BMW','5UX':'BMW','5YM':'BMW','WMW':'MINI','WDD':'Mercedes-Benz','WDC':'Mercedes-Benz','W1K':'Mercedes-Benz','W1N':'Mercedes-Benz','4JG':'Mercedes-Benz','55S':'Mercedes-Benz',
+'WVW':'Volkswagen','WVG':'Volkswagen','3VW':'Volkswagen','1VW':'Volkswagen','WAU':'Audi','WA1':'Audi','WP0':'Porsche','WP1':'Porsche','YV1':'Volvo','YV4':'Volvo','7JR':'Volvo','5YJ':'Tesla','7SA':'Tesla','SAL':'Land Rover','SAJ':'Jaguar','JA3':'Mitsubishi','JA4':'Mitsubishi','ML3':'Mitsubishi','ZFA':'Fiat','ZAC':'Jeep','KL7':'Chevrolet','KL4':'Buick'};
+const YC='ABCDEFGHJKLMNPRSTVWXY123456789';
+function vinInfo(v){const i=YC.indexOf(v[9]);let year=null;if(i>=0){year=(/[0-9]/.test(v[6])?1980:2010)+i;if(year>new Date().getFullYear()+1)year-=30}return{year,make:WMI[v.slice(0,3)]||''}}
+async function readVin(){
+ const r=await send('0902',6);
+ let hex=String(r).replace(/\r/g,'\n').split('\n').map(l=>l.replace(/\s+/g,'').toUpperCase().replace(/^[0-9A-F]:/,'')).filter(l=>l&&!/^[0-9A-F]{3}$/.test(l)&&!/SEARCHING/.test(l)).join('');
+ if(!/4902/.test(hex))return null;
+ hex=hex.replace(/4902[0-9A-F]{2}/g,'');
+ let txt='';for(let j=0;j+1<hex.length;j+=2){const c=parseInt(hex.substr(j,2),16);if(c>=48&&c<=90)txt+=String.fromCharCode(c)}
+ const m=txt.match(/[A-HJ-NPR-Z0-9]{17}$/)||txt.match(/[A-HJ-NPR-Z0-9]{17}/);return m?m[0]:null;
+}
 async function readCodes(){
  const out={stored:[],pending:[]};
  for(const [m,key] of [['03','stored'],['07','pending']]){
@@ -100,6 +122,7 @@ function demo(cmd){
  const map={'00':'9FBF9011','20':'00000001','40':'40000000','01':(leak?'81':'00')+'076500',
   '0C':H2(rpm*4),'05':H(93+40),'06':H(stft*128/100+128),'07':H(ltft*128/100+128),'08':H((stft-1)*128/100+128),'09':H((ltft+1.5)*128/100+128),
   '04':H(w(leak?24:21)*2.55),'10':H2(w(leak?2.6:3.1)*100),'0B':H(w(leak?36:30)),'11':H(w(14)*2.55),'0E':H((w(10)+64)*2),'0F':H(28+40),'14':H(o2*200)+'FF','42':H2(w(14.2)*1000),'0D':'00'};
+ if(c==='0902')return Promise.resolve('014\r0:490201355444\r1:445A524648384B\r2:53303030303031\r\r');
  if(c==='03')return Promise.resolve(leak?'43010171':'4300');
  if(c==='07')return Promise.resolve(leak?'47010174':'4700');
  if(c==='04'){demoFault='good';return Promise.resolve('44')}
@@ -147,10 +170,12 @@ function paint(){const g=document.getElementById('obdTiles');if(!g)return;g.inne
 function codeHTML(){if(!codes)return'';const row=(c,k)=>`<li><button type="button" class="obd-code" data-code="${esc(c)}">${esc(c)}</button> <span class="obd-ck">${k}</span></li>`;
  const all=[...codes.stored.map(c=>row(c,'stored')),...codes.pending.map(c=>row(c,'pending'))];
  return`<div class="obd-codes"><p><b>Check engine light:</b> ${mil?mil.on?'ON':'off':'unknown'}${mil?` · ${mil.count} code${mil.count===1?'':'s'} stored`:''}</p>${all.length?`<ul>${all.join('')}</ul><p class="obd-small">Look each code up in the factory service information. A code tells you which test failed, not which part to replace. Tap a code to search this guide for it.</p>`:'<p>No engine codes stored or pending.</p>'}<p class="obd-small">These are engine (OBD-II) codes only. ABS, airbag and body codes need a scan tool.</p></div>`}
+function vinHTML(){if(vin===undefined)return'';if(!vin)return'<p class="obd-veh">VIN: <span class="obd-small">this car doesn\'t send it over OBD-II (common before about 2005). Read it from the dash or door sticker.</span></p>';const i=vinInfo(vin);return`<p class="obd-veh"><b>${esc([i.year,i.make].filter(Boolean).join(' ')||'Vehicle')}</b><br><span class="obd-vin">VIN ${esc(vin)}</span> <button type="button" id="obdVinCopy" class="sec obd-mini">Copy</button></p>`}
 function draw(){
  const on=!!mode;
  box.innerHTML=`<p>Plug a <b>Bluetooth LE</b> OBD-II dongle into the port under the dash, turn the key on, then connect. You'll see live engine numbers with plain notes on what's normal.</p>
  ${on?`<p class="obd-stat">● Connected: ${esc(dongle)}${mode==='demo'?` <select id="obdFault" aria-label="Demo engine"><option value="good"${demoFault==='good'?' selected':''}>Good engine</option><option value="leak"${demoFault==='leak'?' selected':''}>Vacuum leak (P0171)</option></select>`:''}</p>
+  ${vinHTML()}
   <div class="obd-btns"><button type="button" id="obdCodes">Read codes</button><button type="button" id="obdClear" class="sec">Clear codes</button><button type="button" id="obdSnap" class="sec">Add to report</button><button type="button" id="obdOff" class="sec">Disconnect</button></div>
   ${msg?`<p class="obd-msg">${esc(msg)}</p>`:''}${codeHTML()}<div id="obdSum">${summary()}</div><div class="obd-grid" id="obdTiles">${tiles()}</div>`
  :`<div class="obd-btns">${NATIVE?`<button type="button" id="obdScan" class="pri">${scanning?'Searching…':'Find my dongle'}</button>`:''}<button type="button" id="obdDemo" class="${NATIVE?'sec':'pri'}">Try the demo (no dongle)</button></div>
@@ -161,16 +186,17 @@ function draw(){
 }
 box.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.code){const q=document.getElementById('q');if(q){q.value=b.dataset.code;q.dispatchEvent(new Event('input',{bubbles:true}));q.scrollIntoView({block:'start'})}return}
- if(b.id==='obdDemo'){mode='demo';dongle='Demo engine (pretend car)';live={};msg='';codes=null;try{await init()}catch(_){}draw();poll();return}
+ if(b.id==='obdDemo'){mode='demo';vin=undefined;dongle='Demo engine (pretend car)';live={};msg='';codes=null;try{await init()}catch(_){}draw();poll();return}
  if(b.id==='obdScan'){msg='';devices=[];scanning=true;draw();try{const r=await Obd.scan();if(r&&r.state&&r.state!=='on'){scanning=false;msg=r.state==='off'?'Bluetooth is off. Turn it on in Control Center.':r.state==='unauthorized'?'Bluetooth permission is off. Turn it on in Settings > Basic Diag > Bluetooth.':'Bluetooth isn\'t available on this device.'}else{setTimeout(()=>{if(scanning&&!mode){scanning=false;Obd.stopScan();if(!devices.length)msg='No dongles found. Make sure it\'s plugged in and the key is on. Some dongles have a button to wake them.';draw()}},12000)}}catch(err){scanning=false;msg=String(err.message||err)}draw();return}
  if(b.dataset.id){scanning=false;try{await Obd.stopScan()}catch(_){}msg='Connecting…';draw();
-  try{const r=await Obd.connect({id:b.dataset.id});mode='ble';dongle=(r&&r.name)||b.textContent;live={};codes=null;draw();await init();draw();poll()}catch(err){mode=null;msg=String(err.message||err);try{Obd.disconnect()}catch(_){}draw()}return}
+  try{const r=await Obd.connect({id:b.dataset.id});mode='ble';vin=undefined;dongle=(r&&r.name)||b.textContent;live={};codes=null;draw();await init();draw();poll()}catch(err){mode=null;msg=String(err.message||err);try{Obd.disconnect()}catch(_){}draw()}return}
  if(b.id==='obdOff'){stop();if(mode==='ble'){try{await Obd.disconnect()}catch(_){}}mode=null;msg='';draw();return}
  if(b.id==='obdCodes'){stop();while(busy)await sleep(50);msg='Reading codes…';draw();try{codes=await readCodes();msg=''}catch(err){msg='Couldn\'t read codes: '+(err.message||err)}draw();poll();return}
  if(b.id==='obdClear'){if(!confirm('Clear engine codes?\n\nThis also erases freeze frame data and resets the readiness monitors, so the car may not pass an emissions test until it has been driven. Write the codes down first.\n\nKey on, engine off.'))return;stop();while(busy)await sleep(50);await send('04',6);codes=await readCodes();msg='Codes cleared.';draw();poll();return}
- if(b.id==='obdSnap'){const n=document.getElementById('crNotes');const lines2=showList.filter(p=>live[p]&&live[p].length).map(p=>`${byP[p].n}: ${val(p).toFixed(byP[p].d)} ${byP[p].u}`);const cds=codes?[...codes.stored,...codes.pending]:[];
+ if(b.id==='obdVinCopy'){try{navigator.clipboard.writeText(vin);b.textContent='Copied'}catch(_){}return}
+ if(b.id==='obdSnap'){if(vin){const fv=document.getElementById('crVin'),fh=document.getElementById('crVeh'),i=vinInfo(vin);if(fv&&!fv.value){fv.value=vin;fv.dispatchEvent(new Event('input',{bubbles:true}))}if(fh&&!fh.value&&(i.year||i.make)){fh.value=[i.year,i.make].filter(Boolean).join(' ');fh.dispatchEvent(new Event('input',{bubbles:true}))}}const n=document.getElementById('crNotes');const lines2=showList.filter(p=>live[p]&&live[p].length).map(p=>`${byP[p].n}: ${val(p).toFixed(byP[p].d)} ${byP[p].u}`);const cds=codes?[...codes.stored,...codes.pending]:[];
   const txt=`Live data (${new Date().toLocaleString()}):\n${lines2.join('\n')}${cds.length?`\nCodes: ${cds.join(', ')}`:''}`;
-  if(n){n.value=(n.value?n.value+'\n\n':'')+txt;n.dispatchEvent(new Event('input',{bubbles:true}));msg='Added to the customer report notes (Calculators > Customer test report).'}else msg='Couldn\'t find the report.';const m=box.querySelector('.obd-msg');if(m)m.textContent=msg;else draw();return}
+  if(n){n.value=(n.value?n.value+'\n\n':'')+txt;n.dispatchEvent(new Event('input',{bubbles:true}));msg='Added to the customer report'+(vin?' (VIN, vehicle and readings)':'')+'. Open it in Calculators > Customer test report.'}else msg='Couldn\'t find the report.';const m=box.querySelector('.obd-msg');if(m)m.textContent=msg;else draw();return}
 });
 box.addEventListener('change',e=>{if(e.target.id==='obdFault'){demoFault=e.target.value;live={};codes=null;paint()}});
 if(Obd){Obd.addListener('device',d=>{if(!devices.some(x=>x.id===d.id)){devices.push(d);if(!mode)draw()}});
@@ -179,6 +205,6 @@ if(Obd){Obd.addListener('device',d=>{if(!devices.some(x=>x.id===d.id)){devices.p
 const card=box.closest('details');
 const vis=()=>{const shown=card&&card.open&&card.offsetParent!==null&&document.visibilityState==='visible';if(!shown)stop();else if(mode&&!busy)poll()};
 if(card)card.addEventListener('toggle',vis);document.addEventListener('visibilitychange',vis);window.addEventListener('hashchange',()=>setTimeout(vis,50));
-window.BDCObd={demo:f=>{demoFault=f||'good'},state:()=>({mode,live,codes,supported:supported&&[...supported]})};
+window.BDCObd={demo:f=>{demoFault=f||'good'},state:()=>({vin,mode,live,codes,supported:supported&&[...supported]})};
 draw();
 })();
