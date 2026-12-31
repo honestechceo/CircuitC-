@@ -6,7 +6,7 @@ def ok(n,c,i=''): res.append(bool(c)); print('PASS' if c else 'FAIL',n,'' if c e
 with sync_playwright() as p:
     g=p.chromium.launch().new_page(viewport={'width':375,'height':667}); errs=[]
     g.on('pageerror',lambda e:errs.append(str(e)))
-    g.add_init_script("localStorage.setItem('bdc-first-ack-v1','1')"); g.goto(U); g.wait_for_timeout(900)
+    g.add_init_script("localStorage.setItem('bdc-first-ack-v2','1')"); g.goto(U); g.wait_for_timeout(900)
     cur=lambda:g.evaluate("[...document.querySelectorAll('.ccnav a[aria-current=page]')].map(a=>a.textContent.trim()).join()")
     shown=lambda:g.evaluate("[...document.querySelectorAll('.panel.on details.card')].filter(e=>e.offsetHeight).map(e=>e.querySelector('h3').textContent)")
     allc=set(g.evaluate("[...document.querySelectorAll('details.card>summary h3')].map(e=>e.textContent)")); seen=set()
