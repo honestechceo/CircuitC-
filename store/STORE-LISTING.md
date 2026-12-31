@@ -68,7 +68,7 @@ BASIC DIAG PRO (one-time purchase, no subscription): unlimited reports with your
 
 No account, no ads, no tracking.
 
-Basic Diag Companion gives general educational guidance, not manufacturer repair information. Always verify specifications with OEM service information. Never probe airbag (SRS) circuits, and leave high-voltage hybrid/EV systems to trained, equipped technicians.
+Basic Diag Companion gives general educational guidance, not manufacturer repair information. Always verify specifications with OEM service information. Never probe airbag (SRS) circuits, and leave high-voltage hybrid/EV systems to trained, equipped technicians. Use at your own risk: Honestech is not responsible for damage to vehicles, electrical components, tools or equipment, or for injury, from using this app.
 ```
 
 ## What's New (version 1.0)

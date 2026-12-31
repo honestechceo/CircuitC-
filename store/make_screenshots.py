@@ -3,7 +3,7 @@
 import pathlib
 from playwright.sync_api import sync_playwright
 OUT=pathlib.Path(__file__).parent; U='http://localhost:8766/'
-STUB="""localStorage.setItem('bdc-first-ack-v1','1');window.Capacitor={isNativePlatform:()=>true,registerPlugin:n=>new Proxy({},{get:(_,m)=>async()=>m==='isBillingSupported'?{isBillingSupported:true}:m==='getProducts'?{products:[{identifier:'com.honestech.basicdiag.pro',priceString:'$4.99'}]}:m==='getPurchases'?{purchases:OWN?[{productIdentifier:'com.honestech.basicdiag.pro'}]:[]}:{}})};"""
+STUB="""localStorage.setItem('bdc-first-ack-v2','1');window.Capacitor={isNativePlatform:()=>true,registerPlugin:n=>new Proxy({},{get:(_,m)=>async()=>m==='isBillingSupported'?{isBillingSupported:true}:m==='getProducts'?{products:[{identifier:'com.honestech.basicdiag.pro',priceString:'$4.99'}]}:m==='getPurchases'?{purchases:OWN?[{productIdentifier:'com.honestech.basicdiag.pro'}]:[]}:{}})};"""
 def run(S,VW,VH,DSF):
   (OUT/S).mkdir(exist_ok=True)
   with sync_playwright() as p:

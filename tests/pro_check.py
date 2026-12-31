@@ -18,7 +18,7 @@ with sync_playwright() as p:
     b=p.chromium.launch()
     def page(pro):
         ctx=b.new_context(viewport={'width':390,'height':844})
-        ctx.add_init_script("try{localStorage.setItem('bdc-first-ack-v1','1');"+("localStorage.setItem('stub-owned','1');" if pro else "")+"}catch(e){}"+STUB)
+        ctx.add_init_script("try{localStorage.setItem('bdc-first-ack-v2','1');"+("localStorage.setItem('stub-owned','1');" if pro else "")+"}catch(e){}"+STUB)
         pg=ctx.new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)[:160])); pg.on('dialog',lambda d:d.accept())
         pg.goto(U+'#lab'); pg.wait_for_timeout(1500); return pg,errs
     J=lambda pg,s,a=None: pg.evaluate(s,a) if a is not None else pg.evaluate(s)
@@ -105,16 +105,16 @@ with sync_playwright() as p:
     ok('Pro run: no script errors', not errs, errs[:3])
 
     # ================= RESTORE =================
-    ctx=b.new_context(); ctx.add_init_script(STUB.replace("window.__owned=localStorage.getItem('stub-owned')==='1'","window.__owned=false")+"try{localStorage.setItem('bdc-first-ack-v1','1')}catch(e){}")
+    ctx=b.new_context(); ctx.add_init_script(STUB.replace("window.__owned=localStorage.getItem('stub-owned')==='1'","window.__owned=false")+"try{localStorage.setItem('bdc-first-ack-v2','1')}catch(e){}")
     pg=ctx.new_page(); pg.goto(U); pg.wait_for_timeout(1200)
     J(pg,"window.__owned=true;document.getElementById('proRestoreBtn').click()"); pg.wait_for_timeout(600)
     ok('Restore button (Getting started) restores Pro', J(pg,"BDCPro.isPro()") and 'restored' in J(pg,"document.getElementById('proStatus').textContent"))
-    ctx=b.new_context(); ctx.add_init_script(STUB.replace("window.__owned=localStorage.getItem('stub-owned')==='1'","window.__owned=false")+"try{localStorage.setItem('bdc-first-ack-v1','1')}catch(e){}")
+    ctx=b.new_context(); ctx.add_init_script(STUB.replace("window.__owned=localStorage.getItem('stub-owned')==='1'","window.__owned=false")+"try{localStorage.setItem('bdc-first-ack-v2','1')}catch(e){}")
     pg=ctx.new_page(); pg.goto(U); pg.wait_for_timeout(1200)
     J(pg,"BDCPro.paywall('');document.getElementById('proRestore').click()"); pg.wait_for_timeout(600)
     ok('Restore with nothing bought says so, stays free', (not J(pg,"BDCPro.isPro()")) and 'No Pro purchase' in J(pg,"document.getElementById('proMsg').textContent"))
     # ================= OFFER CODE REDEEM =================
-    ctx=b.new_context(); ctx.add_init_script(STUB.replace("window.__owned=localStorage.getItem('stub-owned')==='1'","window.__owned=false")+"try{localStorage.setItem('bdc-first-ack-v1','1')}catch(e){};window.open=(u)=>{window.__opened=u}")
+    ctx=b.new_context(); ctx.add_init_script(STUB.replace("window.__owned=localStorage.getItem('stub-owned')==='1'","window.__owned=false")+"try{localStorage.setItem('bdc-first-ack-v2','1')}catch(e){};window.open=(u)=>{window.__opened=u}")
     pg=ctx.new_page(); pg.goto(U); pg.wait_for_timeout(1200)
     J(pg,"document.documentElement.classList.add('native');BDCPro.paywall('')")
     ok('Redeem code button shows in the app', J(pg,"getComputedStyle(document.getElementById('proRedeem')).display!=='none'"))
