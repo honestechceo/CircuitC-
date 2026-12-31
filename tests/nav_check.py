@@ -9,7 +9,7 @@ with sync_playwright() as p:
     g.add_init_script("localStorage.setItem('bdc-first-ack-v2','1')"); g.goto(U); g.wait_for_timeout(900)
     cur=lambda:g.evaluate("[...document.querySelectorAll('.ccnav a[aria-current=page]')].map(a=>a.textContent.trim()).join()")
     shown=lambda:g.evaluate("[...document.querySelectorAll('.panel.on details.card')].filter(e=>e.offsetHeight).map(e=>e.querySelector('h3').textContent)")
-    allc=set(g.evaluate("[...document.querySelectorAll('details.card>summary h3')].map(e=>e.textContent)")); seen=set()
+    allc=set(g.evaluate("[...document.querySelectorAll('details.card:not(.shop-only)>summary h3')].map(e=>e.textContent)")); seen=set()
     for t in ['Symptoms','Tests','Specs','Learn']:
         g.click(f'.ccnav a:has-text("{t}")'); g.wait_for_timeout(200); seen|=set(shown())
         ok(f'Bottom bar: {t} opens, lights up, starts at the top',cur()==t and shown() and g.evaluate('scrollY')==0,(cur(),g.evaluate('scrollY')))

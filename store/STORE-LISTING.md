@@ -51,7 +51,7 @@ SCOPE PATTERN LIBRARY
 Good and bad waveforms side by side: crank and cam sensors, injectors, secondary ignition, CAN and alternator ripple.
 
 CUSTOMER TEST REPORT
-Readings are checked as you type. Add recommended repairs with prices, photos, a QR code to your shop, plus your logo and signature. Print, save as a PDF or text it. Turn it into an estimate or invoice with parts, labor, tax and payments.
+Readings are checked as you type. Add recommended repairs with prices, photos, a QR code to your shop, plus your logo and signature. Print, save as a PDF or text it. Shop owners can turn it into an estimate or invoice with parts, labor, tax and payments (optional).
 
 VEHICLE CASE WORKSPACE
 Import a wiring diagram photo or PDF you're authorized to use. Mark test points with a precision magnifier, trace wires in any color, add notes and connector photos. On iPad, draw with Apple Pencil.
