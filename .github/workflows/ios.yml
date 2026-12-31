@@ -67,8 +67,9 @@ jobs:
           p = 'ios/App/App/capacitor.config.json'
           c = json.load(open(p))
           lst = c.setdefault('packageClassList', [])
-          if 'PrintPlugin' not in lst:
-              lst.append('PrintPlugin')
+          for name in ('PrintPlugin', 'ObdPlugin'):
+              if name not in lst:
+                  lst.append(name)
           json.dump(c, open(p, 'w'), indent=2)
           print('packageClassList:', lst)
           PY
