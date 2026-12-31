@@ -111,6 +111,8 @@ Upload the ten images in `store/screenshots-6.9in/` (1320 × 2868, iPhone 6.9-in
 9. Repairing a broken wire
 10. Words to know glossary
 
+The app now runs on iPad too, so App Store Connect also asks for iPad screenshots. Upload the eleven images in `store/screenshots-ipad-13in/` (2064 × 2752, iPad 13-inch) in the same order (the 11th is the Pro screen).
+
 ## In-app purchase (create before submitting)
 
 App Store Connect → your app → Monetization → In-App Purchases → **+**
