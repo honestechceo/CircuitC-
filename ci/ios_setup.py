@@ -3,7 +3,7 @@
 
 Usage: python3 ci/ios_setup.py BUNDLE_ID APP_VERSION BUILD_NUMBER
 
-- app ID, version and build number, iPhone only
+- app ID, version and build number, iPhone and iPad
 - Info.plist: home-screen name, portrait + landscape (for wiring diagrams), light status bar,
   photo/camera wording for importing a wiring diagram, no export-compliance question
 - app icon from assets/icon-only.png, launch screen from assets/splash.png
@@ -22,7 +22,7 @@ assert len(blocks) == 2, f"expected the App target's 2 build configurations, fou
 for b in blocks:
     nb = b
     for key, val in [("PRODUCT_BUNDLE_IDENTIFIER", BUNDLE), ("MARKETING_VERSION", VERSION),
-                     ("CURRENT_PROJECT_VERSION", BUILD), ("TARGETED_DEVICE_FAMILY", "1")]:
+                     ("CURRENT_PROJECT_VERSION", BUILD), ("TARGETED_DEVICE_FAMILY", '"1,2"')]:
         if re.search(rf"\b{key} = ", nb):
             nb = re.sub(rf"\b{key} = [^;]*;", f"{key} = {val};", nb)
         else:
@@ -42,6 +42,10 @@ p["ITSAppUsesNonExemptEncryption"] = False
 p["CFBundleLocalizations"] = ["en", "es"]
 p["UISupportedInterfaceOrientations"] = ["UIInterfaceOrientationPortrait",
                                          "UIInterfaceOrientationLandscapeLeft", "UIInterfaceOrientationLandscapeRight"]
+# iPad: every orientation, so it can run side by side with a service manual (Split View)
+p["UISupportedInterfaceOrientations~ipad"] = ["UIInterfaceOrientationPortrait", "UIInterfaceOrientationPortraitUpsideDown",
+                                              "UIInterfaceOrientationLandscapeLeft", "UIInterfaceOrientationLandscapeRight"]
+p.pop("UIRequiresFullScreen", None)
 p["UIStatusBarStyle"] = "UIStatusBarStyleLightContent"
 p["UIViewControllerBasedStatusBarAppearance"] = False
 p["NSCameraUsageDescription"] = "Take a photo of a wiring diagram to mark test points and log readings on it."
