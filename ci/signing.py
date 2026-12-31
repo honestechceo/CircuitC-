@@ -15,6 +15,7 @@ KEY_ID, ISSUER, KEY_PATH = os.environ["ASC_KEY_ID"], os.environ["ASC_ISSUER_ID"]
 BUNDLE = os.environ["BUNDLE_ID"]
 TMP = pathlib.Path(os.environ.get("RUNNER_TEMP", "/tmp")) / "signing"
 PROFILE_NAME = os.environ.get("PROFILE_LABEL", "Basic Diag App Store (GitHub)")
+WIDGET_PROFILE_NAME = "Basic Diag Widget App Store (GitHub)"
 OPENSSL = "/usr/bin/openssl" if os.path.exists("/usr/bin/openssl") else "openssl"  # macOS LibreSSL makes .p12 files the keychain accepts
 
 
@@ -198,6 +199,12 @@ def main():
     # 3. a fresh App Store profile for the app with that certificate (replaces the last one)
     uid = make_profile(bundle_id, PROFILE_NAME, cert_id)
 
+    # 3b. the Home Screen widget extension: its own app ID and profile
+    WID = BUNDLE + ".widget"
+    wids = [d for d in api("GET", f"/bundleIds?filter[identifier]={WID}&limit=5")["data"] if d["attributes"]["identifier"] == WID]
+    wbundle = wids[0]["id"] if wids else api("POST", "/bundleIds", {"data": {"type": "bundleIds", "attributes": {"identifier": WID, "name": "Basic Diag Widget", "platform": "IOS"}}})["data"]["id"]
+    wuid = make_profile(wbundle, WIDGET_PROFILE_NAME, cert_id)
+
     # 4. a private keychain on the build Mac holding the certificate
     kc = str(TMP / "build.keychain-db")
     kcpw = uuid.uuid4().hex
@@ -216,7 +223,7 @@ def main():
         raise SystemExit(1)
 
     with open(os.environ["GITHUB_ENV"], "a") as f:
-        f.write(f"PROFILE_NAME={PROFILE_NAME}\nPROFILE_UUID={uid}\nSIGN_KEYCHAIN={kc}\n")
+        f.write(f"PROFILE_NAME={PROFILE_NAME}\nPROFILE_UUID={uid}\nWIDGET_PROFILE_NAME={WIDGET_PROFILE_NAME}\nSIGN_KEYCHAIN={kc}\n")
     print(f"Signing ready: certificate {cert_id}, profile {PROFILE_NAME} ({uid})")
 
 

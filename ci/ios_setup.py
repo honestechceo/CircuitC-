@@ -49,6 +49,8 @@ p.pop("UIRequiresFullScreen", None)
 p["UIStatusBarStyle"] = "UIStatusBarStyleLightContent"
 p["UIViewControllerBasedStatusBarAppearance"] = False
 p["NSCameraUsageDescription"] = "Take a photo of a wiring diagram to mark test points and log readings on it."
+# basicdiag:// links, used by the Home Screen widget buttons
+p["CFBundleURLTypes"] = [{"CFBundleURLName": BUNDLE, "CFBundleURLSchemes": ["basicdiag"]}]
 p["NSBluetoothAlwaysUsageDescription"] = "Connect to your Bluetooth OBD-II dongle to show live engine data and read trouble codes."
 p["NSPhotoLibraryUsageDescription"] = "Choose a wiring diagram photo to mark test points and log readings on it."
 with open(plist_path, "wb") as f:

@@ -59,7 +59,7 @@ jobs:
           npx cap add ios
           python3 ci/ios_setup.py "$BUNDLE_ID" "$APP_VERSION" "$BUILD"
           ruby -e "require 'xcodeproj'" 2>/dev/null || sudo gem install xcodeproj --no-document
-          ruby ci/add_native.rb
+          ruby ci/add_native.rb "$BUNDLE_ID"
           npx cap sync ios
           # Capacitor 8 loads native plugins from packageClassList; add the app's own print plugin there too
           python3 - <<'PY'
@@ -119,9 +119,12 @@ jobs:
           team, prof = os.environ["APPLE_TEAM_ID"], os.environ["PROFILE_NAME"]
           blocks = [b for b in re.findall(r"buildSettings = \{[^{}]*\}", s) if "INFOPLIST_FILE = App/Info.plist;" in b]
           assert len(blocks) == 2, len(blocks)
-          for b in blocks:
+          wprof = os.environ["WIDGET_PROFILE_NAME"]
+          wblocks = [b for b in re.findall(r"buildSettings = \{[^{}]*\}", s) if "BasicDiagWidget/Info.plist" in b]
+          assert len(wblocks) == 2, ("widget", len(wblocks))
+          for b, pr in [(x, prof) for x in blocks] + [(x, wprof) for x in wblocks]:
               nb = re.sub(r"\n\s*(CODE_SIGN_STYLE|DEVELOPMENT_TEAM|CODE_SIGN_IDENTITY|PROVISIONING_PROFILE_SPECIFIER)(\[[^\]]*\])? = [^;]*;", "", b)
-              nb = nb.replace("buildSettings = {", f'buildSettings = {{\n\t\t\t\tCODE_SIGN_STYLE = Manual;\n\t\t\t\tDEVELOPMENT_TEAM = {team};\n\t\t\t\tCODE_SIGN_IDENTITY = "Apple Distribution";\n\t\t\t\tPROVISIONING_PROFILE_SPECIFIER = "{prof}";', 1)
+              nb = nb.replace("buildSettings = {", f'buildSettings = {{\n\t\t\t\tCODE_SIGN_STYLE = Manual;\n\t\t\t\tDEVELOPMENT_TEAM = {team};\n\t\t\t\tCODE_SIGN_IDENTITY = "Apple Distribution";\n\t\t\t\tPROVISIONING_PROFILE_SPECIFIER = "{pr}";', 1)
               s = s.replace(b, nb)
           open(p, "w").write(s)
           PY
@@ -140,7 +143,7 @@ jobs:
             <key>teamID</key><string>${APPLE_TEAM_ID}</string>
             <key>signingStyle</key><string>manual</string>
             <key>signingCertificate</key><string>Apple Distribution</string>
-            <key>provisioningProfiles</key><dict><key>${BUNDLE_ID}</key><string>${PROFILE_NAME}</string></dict>
+            <key>provisioningProfiles</key><dict><key>${BUNDLE_ID}</key><string>${PROFILE_NAME}</string><key>${BUNDLE_ID}.widget</key><string>${WIDGET_PROFILE_NAME}</string></dict>
             <key>uploadSymbols</key><true/>
             <key>manageAppVersionAndBuildNumber</key><false/>
           </dict></plist>
