@@ -36,7 +36,7 @@ GUIDED DIAGNOSIS
 Type your readings as you test. The app tells you if each one is good and what to test next: battery and charging, parasitic draw, no crank, a part that doesn't work, CAN bus and fuel trims. Results drop straight into a customer report.
 
 LIVE DATA FROM A BLUETOOTH OBD DONGLE
-Connect a Bluetooth LE ELM327-type dongle to see rpm, coolant temp, fuel trims, load, MAF, MAP, O2 and voltage, each with a plain note on what's normal at warm idle. Read and clear engine codes. A demo engine lets you try it without a dongle.
+Connect a Bluetooth LE ELM327-type dongle to see rpm, coolant temp, fuel trims, load, MAF, MAP, O2 and voltage, each with a plain note on what's normal at warm idle. It reads the VIN and looks up the model, engine and recalls, then shows codes, freeze frame, emissions readiness and misfire counts by cylinder. Record a test drive and graph it. A demo engine lets you try it without a dongle.
 
 WHICH METER SETTING?
 16 common measurements: the dial setting, which jacks, where each lead goes, and what a good reading looks like.
