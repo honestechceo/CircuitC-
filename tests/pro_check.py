@@ -58,7 +58,7 @@ with sync_playwright() as p:
     # buy
     J(pg,"BDCPro.paywall('')"); J(pg,"document.getElementById('proBuy').click()"); pg.wait_for_timeout(800)
     ok('Buy: shows thank-you and unlocks right away', J(pg,"BDCPro.isPro()") and 'Thank you' in J(pg,"document.getElementById('proMsg').textContent"))
-    ok('Buy: all 14 Lab tools unlock without restart', J(pg,"document.querySelectorAll('#p-lab .pro-locked').length")==0 and J(pg,"[...document.querySelectorAll('#p-lab .pro-tag')].every(t=>t.hidden)"))
+    ok('Buy: all 15 Lab tools unlock without restart', J(pg,"document.querySelectorAll('#p-lab .pro-locked').length")==0 and J(pg,"[...document.querySelectorAll('#p-lab .pro-tag')].every(t=>t.hidden)"))
     ok('Buy: report note gone', J(pg,"document.getElementById('crFree').textContent")=='')
     ok('Buy: quiz labels lose "(Pro)"', '(Pro)' not in J(pg,"document.getElementById('qzLen').textContent"))
     ok('Free run: no script errors', not errs, errs[:3])
