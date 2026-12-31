@@ -75,9 +75,32 @@ async function init(){
  await readMil();
  msg='Reading the VIN…';draw();
  try{vin=await readVin()}catch(_){vin=null}
+ veh=null;recalls=null;if(vin)lookupVin(vin);
  msg='';
 }
-async function readMil(){const b=bytesFor(await send('0101'),'41','01');mil=b?{on:!!(b[0]&0x80),count:b[0]&0x7f}:null}
+async function readMil(){const b=bytesFor(await send('0101'),'41','01');mil=b?{on:!!(b[0]&0x80),count:b[0]&0x7f,b}:null}
+/* readiness monitors from mode 01 PID 01: byte B = continuous monitors, bytes C/D = available / not finished */
+function readiness(){if(!mil||!mil.b||mil.b.length<4)return null;const[,B,Cc,D]=mil.b;const diesel=!!(B&8),out=[];
+ [['Misfire',0],['Fuel system',1],['Components',2]].forEach(([n,i])=>{if(B&(1<<i))out.push({n,done:!(B&(16<<i)),cont:1})});
+ const names=diesel?['NMHC catalyst','NOx / SCR',null,'Boost pressure',null,'Exhaust gas sensor','Particulate filter','EGR / VVT']:['Catalyst','Heated catalyst','EVAP','Secondary air',null,'O2 sensor','O2 sensor heater','EGR / VVT'];
+ names.forEach((n,i)=>{if(n&&(Cc&(1<<i)))out.push({n,done:!(D&(1<<i))})});return out}
+/* freeze frame: mode 02, frame 0 */
+const FFP=['0C','0D','05','04','06','07','08','09','0B','10','11','0F','0E','42'];
+async function readFreeze(){const r=await send('020200',4);const b=bytesFor(r,'42','0200');const code=b&&b.length>=2?decodeDTC(b[0],b[1]):null;if(!code)return{code:null,vals:[]};
+ const vals=[];for(const p of FFP){if(supported&&!supported.has(p))continue;const x=bytesFor(await send('02'+p+'00',3),'42',p+'00');if(x&&x.length)vals.push([p,byP[p].f(x)])}return{code,vals}}
+/* NHTSA: free government VIN decoder and recalls (needs internet) */
+let veh=null,recalls=null;
+/* in the app, go through the native HTTP client (no browser CORS limits); on the website, plain fetch */
+async function getJSON(url){const H=NATIVE&&C.Plugins&&C.Plugins.CapacitorHttp;if(H){const r=await H.get({url,headers:{Accept:'application/json'}});if(r.status>=400)throw new Error('HTTP '+r.status);return typeof r.data==='string'?JSON.parse(r.data):r.data}
+ const r=await fetch(url);if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+async function lookupVin(v){
+ const key='bdc-vin-'+v;try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c){veh=c}}catch(_){}
+ if(!veh){try{const j=await getJSON('https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/'+encodeURIComponent(v)+'?format=json');const x=(j.Results||[])[0]||{};
+  const eng=[x.DisplacementL&&(+x.DisplacementL).toFixed(1)+'L',x.EngineCylinders&&(x.EngineConfiguration&&/V/.test(x.EngineConfiguration)?'V':x.EngineConfiguration&&/In-Line/i.test(x.EngineConfiguration)?'I':'')+x.EngineCylinders,x.FuelTypePrimary&&!/Gasoline/i.test(x.FuelTypePrimary)?x.FuelTypePrimary:'',x.ElectrificationLevel&&/HEV|PHEV|BEV/i.test(x.ElectrificationLevel)?x.ElectrificationLevel.replace(/\s*\(.*\)/,''):''].filter(Boolean).join(' ');
+  if(x.Make){veh={year:x.ModelYear,make:x.Make.replace(/\b\w+/g,w=>w[0]+w.slice(1).toLowerCase()),model:x.Model,trim:x.Trim||x.Series||'',engine:eng,code:x.EngineModel||'',drive:x.DriveType||'',body:x.BodyClass||''};try{localStorage.setItem(key,JSON.stringify(veh))}catch(_){}}}catch(_){}}
+ draw();
+ if(veh&&veh.make&&veh.model&&veh.year){try{const j=await getJSON(`https://api.nhtsa.gov/recalls/recallsByVehicle?make=${encodeURIComponent(veh.make)}&model=${encodeURIComponent(veh.model)}&modelYear=${encodeURIComponent(veh.year)}`);recalls=(j.results||[]).map(x=>({id:x.NHTSACampaignNumber,part:x.Component,sum:x.Summary,fix:x.Remedy,date:x.ReportReceivedDate,park:!!x.parkIt,outside:!!x.parkOutSide,ota:!!x.overTheAirUpdate}))}catch(_){recalls=false}draw()}
+}
 function decodeDTC(a,b){if(!(a|b))return null;const L='PCBU'[a>>6];return L+((a>>4)&3)+(a&15).toString(16).toUpperCase()+b.toString(16).toUpperCase().padStart(2,'0')}
 
 const WMI={'1G1':'Chevrolet','1GC':'Chevrolet','1GN':'Chevrolet','2G1':'Chevrolet','3G1':'Chevrolet','1G6':'Cadillac','1GY':'Cadillac','1GT':'GMC','1GK':'GMC','3GT':'GMC','1G4':'Buick','5GA':'Buick',
@@ -106,11 +129,13 @@ async function readCodes(){
   for(const l of lines(r)){const i=l.indexOf(resp);if(i<0)continue;let hex=l.slice(i+2);if(protoCAN)hex=hex.slice(2);
    for(let j=0;j+3<hex.length;j+=4){const c=decodeDTC(parseInt(hex.substr(j,2),16),parseInt(hex.substr(j+2,2),16));if(c&&!out[key].includes(c))out[key].push(c)}}
  }
- await readMil();return out;
+ await readMil();
+ try{out.ff=await readFreeze()}catch(_){out.ff=null}
+ return out;
 }
 
 /* ---------- demo engine (no dongle) ---------- */
-let demoFault='good',dt=0;
+let demoFault='good',dt=0,demoCleared=false;
 function demo(cmd){
  dt+=0.25;const leak=demoFault==='leak',w=x=>x+(Math.random()-.5)*x*0.03;
  const H=n=>Math.max(0,Math.min(255,Math.round(n))).toString(16).toUpperCase().padStart(2,'0');
@@ -119,13 +144,14 @@ function demo(cmd){
  if(c.startsWith('AT'))return Promise.resolve(c==='ATZ'?'ELM327 v1.5\r\r>':c==='ATDPN'?'A6':'OK');
  const rpm=w(leak?760:700),stft=leak?14+Math.sin(dt)*4:Math.sin(dt*1.7)*3,ltft=leak?17:2.3;
  const o2=leak?0.18+Math.random()*0.12:0.45+0.4*Math.sin(dt*2.3);
- const map={'00':'9FBF9011','20':'00000001','40':'40000000','01':(leak?'81':'00')+'076500',
+ const map={'00':'9FBF9011','20':'00000001','40':'40000000','01':(leak?'81':'00')+'0765'+(demoCleared?'61':'00'),
   '0C':H2(rpm*4),'05':H(93+40),'06':H(stft*128/100+128),'07':H(ltft*128/100+128),'08':H((stft-1)*128/100+128),'09':H((ltft+1.5)*128/100+128),
   '04':H(w(leak?24:21)*2.55),'10':H2(w(leak?2.6:3.1)*100),'0B':H(w(leak?36:30)),'11':H(w(14)*2.55),'0E':H((w(10)+64)*2),'0F':H(28+40),'14':H(o2*200)+'FF','42':H2(w(14.2)*1000),'0D':'00'};
  if(c==='0902')return Promise.resolve('014\r0:490201355444\r1:445A524648384B\r2:53303030303031\r\r');
  if(c==='03')return Promise.resolve(leak?'43010171':'4300');
  if(c==='07')return Promise.resolve(leak?'47010174':'4700');
- if(c==='04'){demoFault='good';return Promise.resolve('44')}
+ if(c==='04'){demoFault='good';demoCleared=true;return Promise.resolve('44')}
+ if(c.startsWith('02')){if(!leak)return Promise.resolve('NO DATA');const ff={'02':'0171','0C':H2(2240*4),'0D':H(61),'05':H(91+40),'04':H(46*2.55),'06':H(19*1.28+128),'07':H(22*1.28+128),'08':H(17*1.28+128),'09':H(23*1.28+128),'0B':H(48),'10':H2(9.8*100),'11':H(19*2.55),'0F':H(31+40),'0E':H((24+64)*2),'42':H2(14.1*1000)};const q=c.slice(2,4);return Promise.resolve(ff[q]!=null?'42'+q+'00'+ff[q]:'NO DATA')}
  const pid=c.slice(2);if(c.startsWith('01')&&map[pid]!=null)return Promise.resolve('41'+pid+map[pid]);
  return Promise.resolve('NO DATA');
 }
@@ -167,16 +193,26 @@ function summary(){
 function tiles(){return showList.filter(p=>live[p]&&live[p].length).map(p=>{const x=byP[p],v=val(p),[lv,note]=judge(p,v);
  return`<div class="obd-t obd-${lv}"><div class="obd-n">${esc(x.n)}</div><div class="obd-v">${v.toFixed(x.d)}<small>${esc(x.u)}</small></div>${lv!=='info'?`<span class="obd-l">${LV[lv]}</span>`:''}<div class="obd-s">${spark(live[p].slice(-40))}</div>${note?`<div class="obd-note">${esc(note)}</div>`:''}</div>`}).join('')}
 function paint(){const g=document.getElementById('obdTiles');if(!g)return;g.innerHTML=tiles()||'<p>Reading…</p>';const s=document.getElementById('obdSum');if(s)s.innerHTML=summary()}
+function readyHTML(){const r=readiness();if(!r)return'';const notDone=r.filter(x=>!x.done&&!x.cont).length;
+ const verdict=mil&&mil.on?'<b class="obd-badt">Not ready for inspection:</b> the check engine light is on.':notDone<=1?`<b class="obd-okt">Likely ready for inspection</b> (${notDone} not finished).`:`<b class="obd-badt">Not ready for inspection yet:</b> ${notDone} monitors not finished.`;
+ return`<div class="obd-ready"><p><b>Readiness monitors</b><br>${verdict}</p><ul>${r.map(x=>`<li class="${x.done?'ok':'no'}">${x.done?'✓':'✗'} ${esc(x.n)}${x.done?'':' <span class="obd-small">not finished</span>'}</li>`).join('')}</ul><p class="obd-small">Monitors finish by driving: a mix of idle, city and steady highway speed over a day or two. Clearing codes or disconnecting the battery resets them. Most states allow 1 not-finished monitor on 2001 and newer cars (2 on 1996–2000). Check your state's rule.</p></div>`}
+function ffHTML(){const f=codes&&codes.ff;if(!f)return'';if(!f.code)return'<p class="obd-small">No freeze frame stored.</p>';
+ return`<div class="obd-ff"><p><b>Freeze frame</b>: what the engine was doing when <b>${esc(f.code)}</b> set</p><div class="obd-ffg">${f.vals.map(([p,v])=>`<span>${esc(byP[p].n)}</span><b>${v.toFixed(byP[p].d)} ${esc(byP[p].u)}</b>`).join('')}</div><p class="obd-small">Try to recreate these conditions (speed, temp, load) on your test drive to make the problem show up.</p></div>`}
 function codeHTML(){if(!codes)return'';const row=(c,k)=>`<li><button type="button" class="obd-code" data-code="${esc(c)}">${esc(c)}</button> <span class="obd-ck">${k}</span></li>`;
  const all=[...codes.stored.map(c=>row(c,'stored')),...codes.pending.map(c=>row(c,'pending'))];
- return`<div class="obd-codes"><p><b>Check engine light:</b> ${mil?mil.on?'ON':'off':'unknown'}${mil?` · ${mil.count} code${mil.count===1?'':'s'} stored`:''}</p>${all.length?`<ul>${all.join('')}</ul><p class="obd-small">Look each code up in the factory service information. A code tells you which test failed, not which part to replace. Tap a code to search this guide for it.</p>`:'<p>No engine codes stored or pending.</p>'}<p class="obd-small">These are engine (OBD-II) codes only. ABS, airbag and body codes need a scan tool.</p></div>`}
-function vinHTML(){if(vin===undefined)return'';if(!vin)return'<p class="obd-veh">VIN: <span class="obd-small">this car doesn\'t send it over OBD-II (common before about 2005). Read it from the dash or door sticker.</span></p>';const i=vinInfo(vin);return`<p class="obd-veh"><b>${esc([i.year,i.make].filter(Boolean).join(' ')||'Vehicle')}</b><br><span class="obd-vin">VIN ${esc(vin)}</span> <button type="button" id="obdVinCopy" class="sec obd-mini">Copy</button></p>`}
+ return`<div class="obd-codes"><p><b>Check engine light:</b> ${mil?mil.on?'ON':'off':'unknown'}${mil?` · ${mil.count} code${mil.count===1?'':'s'} stored`:''}</p>${all.length?`<ul>${all.join('')}</ul><p class="obd-small">Look each code up in the factory service information. A code tells you which test failed, not which part to replace. Tap a code to search this guide for it.</p>`:'<p>No engine codes stored or pending.</p>'}<p class="obd-small">These are engine (OBD-II) codes only. ABS, airbag and body codes need a scan tool.</p>${ffHTML()}${readyHTML()}</div>`}
+function vinHTML(){if(vin===undefined)return'';if(!vin)return'<p class="obd-veh">VIN: <span class="obd-small">this car doesn\'t send it over OBD-II (common before about 2005). Read it from the dash or door sticker.</span></p>';
+ const i=vinInfo(vin),title=veh?[veh.year,veh.make,veh.model,veh.trim].filter(Boolean).join(' '):[i.year,i.make].filter(Boolean).join(' ')||'Vehicle';
+ const sub=veh?[veh.engine,veh.code&&('engine '+veh.code),veh.drive,veh.body].filter(Boolean).join(' · '):'';
+ let rc='';if(veh){if(recalls===null)rc='<p class="obd-small">Checking recalls…</p>';else if(recalls===false)rc=`<p class="obd-small">Couldn't check recalls (no internet?). <a href="https://www.nhtsa.gov/recalls?vin=${esc(vin)}" target="_blank" rel="noopener">Check this VIN at nhtsa.gov</a></p>`;
+  else rc=`<details class="obd-rc"><summary><b>${recalls.length?recalls.length+' recall'+(recalls.length===1?'':'s'):'No recalls'}</b> for this year, make and model</summary>${recalls.map(r=>`<div class="obd-rci"><b>${esc(r.part||'')}</b> <span class="obd-ck">${esc(r.id)}</span>${r.park?'<p class="obd-badt"><b>⚠ Park it: don\'t drive until this is fixed.</b></p>':''}${r.outside?'<p class="obd-badt"><b>⚠ Park outside: fire risk.</b></p>':''}${r.ota?'<p class="obd-small">Can be fixed with an over-the-air update.</p>':''}<p>${esc(r.sum||'')}</p>${r.fix?`<p class="obd-small"><b>Fix:</b> ${esc(r.fix)}</p>`:''}</div>`).join('')}<p class="obd-small">This lists recalls for the model. To see if <b>this exact car</b> still needs the repair, <a href="https://www.nhtsa.gov/recalls?vin=${esc(vin)}" target="_blank" rel="noopener">check the VIN at nhtsa.gov</a> or call a dealer.</p></details>`}
+ return`<div class="obd-veh"><b>${esc(title)}</b>${sub?`<br><span class="obd-small">${esc(sub)}</span>`:''}<br><span class="obd-vin">VIN ${esc(vin)}</span> <button type="button" id="obdVinCopy" class="sec obd-mini">Copy</button>${rc}</div>`}
 function draw(){
  const on=!!mode;
  box.innerHTML=`<p>Plug a <b>Bluetooth LE</b> OBD-II dongle into the port under the dash, turn the key on, then connect. You'll see live engine numbers with plain notes on what's normal.</p>
  ${on?`<p class="obd-stat">● Connected: ${esc(dongle)}${mode==='demo'?` <select id="obdFault" aria-label="Demo engine"><option value="good"${demoFault==='good'?' selected':''}>Good engine</option><option value="leak"${demoFault==='leak'?' selected':''}>Vacuum leak (P0171)</option></select>`:''}</p>
   ${vinHTML()}
-  <div class="obd-btns"><button type="button" id="obdCodes">Read codes</button><button type="button" id="obdClear" class="sec">Clear codes</button><button type="button" id="obdSnap" class="sec">Add to report</button><button type="button" id="obdOff" class="sec">Disconnect</button></div>
+  <div class="obd-btns"><button type="button" id="obdCodes">Codes &amp; readiness</button><button type="button" id="obdClear" class="sec">Clear codes</button><button type="button" id="obdSnap" class="sec">Add to report</button><button type="button" id="obdOff" class="sec">Disconnect</button></div>
   ${msg?`<p class="obd-msg">${esc(msg)}</p>`:''}${codeHTML()}<div id="obdSum">${summary()}</div><div class="obd-grid" id="obdTiles">${tiles()}</div>`
  :`<div class="obd-btns">${NATIVE?`<button type="button" id="obdScan" class="pri">${scanning?'Searching…':'Find my dongle'}</button>`:''}<button type="button" id="obdDemo" class="${NATIVE?'sec':'pri'}">Try the demo (no dongle)</button></div>
   ${msg?`<p class="obd-msg">${esc(msg)}</p>`:''}
@@ -186,25 +222,25 @@ function draw(){
 }
 box.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.code){const q=document.getElementById('q');if(q){q.value=b.dataset.code;q.dispatchEvent(new Event('input',{bubbles:true}));q.scrollIntoView({block:'start'})}return}
- if(b.id==='obdDemo'){mode='demo';vin=undefined;dongle='Demo engine (pretend car)';live={};msg='';codes=null;try{await init()}catch(_){}draw();poll();return}
+ if(b.id==='obdDemo'){mode='demo';demoCleared=false;vin=undefined;dongle='Demo engine (pretend car)';live={};msg='';codes=null;try{await init()}catch(_){}draw();poll();return}
  if(b.id==='obdScan'){msg='';devices=[];scanning=true;draw();try{const r=await Obd.scan();if(r&&r.state&&r.state!=='on'){scanning=false;msg=r.state==='off'?'Bluetooth is off. Turn it on in Control Center.':r.state==='unauthorized'?'Bluetooth permission is off. Turn it on in Settings > Basic Diag > Bluetooth.':'Bluetooth isn\'t available on this device.'}else{setTimeout(()=>{if(scanning&&!mode){scanning=false;Obd.stopScan();if(!devices.length)msg='No dongles found. Make sure it\'s plugged in and the key is on. Some dongles have a button to wake them.';draw()}},12000)}}catch(err){scanning=false;msg=String(err.message||err)}draw();return}
  if(b.dataset.id){scanning=false;try{await Obd.stopScan()}catch(_){}msg='Connecting…';draw();
   try{const r=await Obd.connect({id:b.dataset.id});mode='ble';vin=undefined;dongle=(r&&r.name)||b.textContent;live={};codes=null;draw();await init();draw();poll()}catch(err){mode=null;msg=String(err.message||err);try{Obd.disconnect()}catch(_){}draw()}return}
  if(b.id==='obdOff'){stop();if(mode==='ble'){try{await Obd.disconnect()}catch(_){}}mode=null;msg='';draw();return}
- if(b.id==='obdCodes'){stop();while(busy)await sleep(50);msg='Reading codes…';draw();try{codes=await readCodes();msg=''}catch(err){msg='Couldn\'t read codes: '+(err.message||err)}draw();poll();return}
+ if(b.id==='obdCodes'){stop();while(busy)await sleep(50);msg='Reading codes, freeze frame and readiness…';draw();try{codes=await readCodes();msg=''}catch(err){msg='Couldn\'t read codes: '+(err.message||err)}draw();poll();return}
  if(b.id==='obdClear'){if(!confirm('Clear engine codes?\n\nThis also erases freeze frame data and resets the readiness monitors, so the car may not pass an emissions test until it has been driven. Write the codes down first.\n\nKey on, engine off.'))return;stop();while(busy)await sleep(50);await send('04',6);codes=await readCodes();msg='Codes cleared.';draw();poll();return}
  if(b.id==='obdVinCopy'){try{navigator.clipboard.writeText(vin);b.textContent='Copied'}catch(_){}return}
- if(b.id==='obdSnap'){if(vin){const fv=document.getElementById('crVin'),fh=document.getElementById('crVeh'),i=vinInfo(vin);if(fv&&!fv.value){fv.value=vin;fv.dispatchEvent(new Event('input',{bubbles:true}))}if(fh&&!fh.value&&(i.year||i.make)){fh.value=[i.year,i.make].filter(Boolean).join(' ');fh.dispatchEvent(new Event('input',{bubbles:true}))}}const n=document.getElementById('crNotes');const lines2=showList.filter(p=>live[p]&&live[p].length).map(p=>`${byP[p].n}: ${val(p).toFixed(byP[p].d)} ${byP[p].u}`);const cds=codes?[...codes.stored,...codes.pending]:[];
+ if(b.id==='obdSnap'){if(vin){const fv=document.getElementById('crVin'),fh=document.getElementById('crVeh'),i=vinInfo(vin);if(fv&&!fv.value){fv.value=vin;fv.dispatchEvent(new Event('input',{bubbles:true}))}if(fh&&!fh.value&&(veh||i.year||i.make)){fh.value=veh?[veh.year,veh.make,veh.model,veh.engine].filter(Boolean).join(' '):[i.year,i.make].filter(Boolean).join(' ');fh.dispatchEvent(new Event('input',{bubbles:true}))}}const n=document.getElementById('crNotes');const lines2=showList.filter(p=>live[p]&&live[p].length).map(p=>`${byP[p].n}: ${val(p).toFixed(byP[p].d)} ${byP[p].u}`);const cds=codes?[...codes.stored,...codes.pending]:[];
   const txt=`Live data (${new Date().toLocaleString()}):\n${lines2.join('\n')}${cds.length?`\nCodes: ${cds.join(', ')}`:''}`;
   if(n){n.value=(n.value?n.value+'\n\n':'')+txt;n.dispatchEvent(new Event('input',{bubbles:true}));msg='Added to the customer report'+(vin?' (VIN, vehicle and readings)':'')+'. Open it in Calculators > Customer test report.'}else msg='Couldn\'t find the report.';const m=box.querySelector('.obd-msg');if(m)m.textContent=msg;else draw();return}
 });
-box.addEventListener('change',e=>{if(e.target.id==='obdFault'){demoFault=e.target.value;live={};codes=null;paint()}});
+box.addEventListener('change',e=>{if(e.target.id==='obdFault'){demoFault=e.target.value;demoCleared=false;live={};codes=null;paint()}});
 if(Obd){Obd.addListener('device',d=>{if(!devices.some(x=>x.id===d.id)){devices.push(d);if(!mode)draw()}});
  Obd.addListener('disconnected',()=>{if(mode==='ble'){stop();mode=null;msg='The dongle disconnected.';draw()}})}
 /* stop polling when the card is closed or the app is in the background; start again when it's back */
 const card=box.closest('details');
 const vis=()=>{const shown=card&&card.open&&card.offsetParent!==null&&document.visibilityState==='visible';if(!shown)stop();else if(mode&&!busy)poll()};
 if(card)card.addEventListener('toggle',vis);document.addEventListener('visibilitychange',vis);window.addEventListener('hashchange',()=>setTimeout(vis,50));
-window.BDCObd={demo:f=>{demoFault=f||'good'},state:()=>({vin,mode,live,codes,supported:supported&&[...supported]})};
+window.BDCObd={demo:f=>{demoFault=f||'good'},state:()=>({veh,recalls,vin,mode,live,codes,supported:supported&&[...supported]})};
 draw();
 })();
