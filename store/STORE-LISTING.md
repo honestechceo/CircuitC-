@@ -51,7 +51,7 @@ SCOPE PATTERN LIBRARY
 Good and bad waveforms side by side: crank and cam sensors, injectors, secondary ignition, CAN and alternator ripple.
 
 CUSTOMER TEST REPORT
-Readings are checked as you type. Add recommended repairs with prices, photos, a QR code to your shop, plus your logo and signature. Print, save as a PDF or text it.
+Readings are checked as you type. Add recommended repairs with prices, photos, a QR code to your shop, plus your logo and signature. Print, save as a PDF or text it. Turn it into an estimate or invoice with parts, labor, tax and payments.
 
 VEHICLE CASE WORKSPACE
 Import a wiring diagram photo or PDF you're authorized to use. Mark test points with a precision magnifier, trace wires in any color, add notes and connector photos. On iPad, draw with Apple Pencil.
@@ -60,11 +60,11 @@ LEARN AND PRACTICE
 ASE-style A6, A8 and L1 practice tests (144 questions, every answer explained, weak-spot review), circuit and CAN simulators, an oscilloscope academy, a case library and learning paths.
 
 BUILT FOR THE BAY
-Bay mode gives big glove-friendly buttons, high contrast, steps read out loud and the screen kept on. Home Screen and Lock Screen widgets jump straight to a test, live data or a report. Works offline.
+Bay mode gives big glove-friendly buttons, high contrast, steps read out loud and the screen kept on. A flag-hours tracker shows flat-rate techs their weekly hours, efficiency and real hourly pay. Home Screen and Lock Screen widgets jump straight to a test, live data or a report. Works offline.
 
 FREE: every test, symptom path, spec, safety card and calculator, the meter picker, the glossary and the battery guided session. Plus 3 customer reports, 1 saved case and a 10-question quiz.
 
-BASIC DIAG PRO (one-time purchase, no subscription): unlimited reports with your logo, signature, photos and QR code, every guided session, Bluetooth live data, every tool marked Pro, unlimited saved cases and full ASE practice.
+BASIC DIAG PRO (one-time purchase, no subscription): estimates and invoices, unlimited reports with your logo, signature, photos and QR code, every guided session, Bluetooth live data, every tool marked Pro, unlimited saved cases and full ASE practice.
 
 No account, no ads, no tracking.
 
