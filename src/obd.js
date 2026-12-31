@@ -1,0 +1,184 @@
+/* Basic Diag Companion: live data from a Bluetooth LE OBD-II dongle (ELM327 commands).
+   Native side: ci/native/ObdPlugin.swift. A demo engine runs anywhere, no dongle needed.
+   Inlined by scripts/inline-modules.py. */
+(()=>{
+const box=document.getElementById('obdBox');if(!box)return;
+const C=window.Capacitor,NATIVE=!!(C&&C.isNativePlatform&&C.isNativePlatform()&&C.registerPlugin);
+const Obd=NATIVE?C.registerPlugin('Obd'):null;
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ---------- PIDs: formula, units, and what "normal" looks like at warm idle ---------- */
+const f1=b=>b[0],f2=b=>b[0]*256+b[1],trim=b=>(b[0]-128)*100/128;
+const PIDS=[
+ {p:'0C',n:'Engine speed',u:'rpm',d:0,f:b=>f2(b)/4},
+ {p:'05',n:'Coolant temp',u:'°F',d:0,f:b=>(b[0]-40)*9/5+32},
+ {p:'06',n:'Short term fuel trim B1',u:'%',d:1,f:trim,trim:1},
+ {p:'07',n:'Long term fuel trim B1',u:'%',d:1,f:trim,trim:1},
+ {p:'08',n:'Short term fuel trim B2',u:'%',d:1,f:trim,trim:1},
+ {p:'09',n:'Long term fuel trim B2',u:'%',d:1,f:trim,trim:1},
+ {p:'04',n:'Engine load',u:'%',d:0,f:b=>b[0]*100/255},
+ {p:'10',n:'MAF',u:'g/s',d:1,f:b=>f2(b)/100},
+ {p:'0B',n:'MAP',u:'kPa',d:0,f:f1},
+ {p:'11',n:'Throttle position',u:'%',d:0,f:b=>b[0]*100/255},
+ {p:'0E',n:'Timing advance',u:'°',d:1,f:b=>b[0]/2-64},
+ {p:'0F',n:'Intake air temp',u:'°F',d:0,f:b=>(b[0]-40)*9/5+32},
+ {p:'14',n:'O2 sensor B1S1',u:'V',d:2,f:b=>b[0]/200},
+ {p:'42',n:'Module voltage',u:'V',d:1,f:b=>f2(b)/1000},
+ {p:'0D',n:'Vehicle speed',u:'mph',d:0,f:b=>b[0]*0.621371}
+];
+const byP=Object.fromEntries(PIDS.map(x=>[x.p,x]));
+const val=p=>{const h=live[p];return h&&h.length?h[h.length-1].v:null};
+const warmIdle=()=>{const r=val('0C'),t=val('05'),s=val('0D');return r!=null&&r>400&&r<1100&&t!=null&&t>=170&&(s==null||s<2)};
+/* returns [level, note]; level: ok, watch, bad, info */
+function judge(p,v){
+ const running=(val('0C')||0)>400,idle=warmIdle();
+ switch(p){
+ case '05':if(!running)return['info','Engine off'];if(v<160)return['info','Still warming up. Most numbers settle above 180 °F.'];if(v<=225)return['ok','Normal operating temp is about 180–220 °F'];return['bad','Running hot. Check coolant level, fans and the thermostat.'];
+ case '06':case '07':case '08':case '09':{if(!running)return['info',''];const a=Math.abs(v);if(a<=10)return['ok','Within ±10% is normal'];if(a<=20)return['watch',v>0?'Adding fuel: computer sees a lean mixture':'Pulling fuel: computer sees a rich mixture'];return['bad',v>0?'Big lean correction. Look for vacuum leaks, low fuel pressure, a dirty MAF':'Big rich correction. Look for leaking injectors, high fuel pressure, a bad MAF or O2'];}
+ case '04':if(!idle)return['info',''];return v<=40?['ok','About 15–40% at warm idle']:['watch','High for idle. Check for drag: A/C on, parasitic loads, a MAF reading high'];
+ case '10':if(!idle)return['info',''];return v<1.5?['watch','Low for most engines at idle. Rule of thumb: about 1 g/s per liter of engine']:['ok','Rule of thumb at idle: about 1 g/s per liter of engine'];
+ case '0B':if(!idle)return['info',''];return v<=40?['ok','About 20–35 kPa at warm idle (high vacuum)']:['watch','High for idle. Can mean low vacuum: a vacuum leak, a mechanical problem, or a bad MAP sensor'];
+ case '11':if(!idle)return['info',''];return v<=25?['ok','Throttle closed at idle']:['watch','High for idle. Check the pedal and the throttle body'];
+ case '0C':if(!running)return['info','Engine off'];if(!idle)return['info',''];return v>=550&&v<=900?['ok','Most engines idle around 600–900 rpm warm']:['watch','Idle speed is off. Compare with the factory spec'];
+ case '14':if(!idle)return['info',''];{const h=(live['14']||[]).slice(-20).map(x=>x.v);if(h.length<8)return['info','Watching it switch…'];const lo=Math.min(...h),hi=Math.max(...h);if(lo<0.3&&hi>0.6)return['ok','Switching rich and lean (0.1–0.9 V) is normal'];if(hi<0.45)return['watch','Stuck low (lean). Check for a vacuum or exhaust leak before this sensor'];if(lo>0.45)return['watch','Stuck high (rich). Check fuel pressure and injectors'];return['watch','Lazy: not switching full range. The sensor may be slow or the engine is still warming'];}
+ case '42':if(running)return v>=13.4&&v<=14.9?['ok','Charging: about 13.5–14.8 V']:v<13.4?['bad','Low for running. Check the charging system']:['bad','High. The charging system may be overcharging'];return v>=12.4?['ok','Engine off: 12.4 V or more']:['watch','Low with the engine off. Charge and test the battery'];
+ }
+ return['info',''];
+}
+
+/* ---------- connection: native dongle or demo engine ---------- */
+let mode=null,busy=false,stopPoll=true,protoCAN=true,supported=null,dongle='',live={},msg='',devices=[],scanning=false,codes=null,mil=null;
+const HIST=150;
+async function send(cmd,timeout=4){
+ if(mode==='demo')return demo(cmd);
+ const r=await Obd.send({cmd,timeout});return (r&&r.text)||'';
+}
+const lines=t=>String(t).replace(/\r/g,'\n').split('\n').map(s=>s.replace(/\s+/g,'').toUpperCase()).filter(s=>s&&s!=='SEARCHING...'&&!s.startsWith('BUSINIT'));
+function bytesFor(t,mode2,pid){const want=mode2+pid;for(const l of lines(t)){const i=l.indexOf(want);if(i>=0){const hex=l.slice(i+want.length);const b=[];for(let j=0;j+1<hex.length;j+=2)b.push(parseInt(hex.substr(j,2),16));if(b.length&&!b.some(isNaN))return b}}return null}
+const errText=t=>{const s=lines(t).join(' ');return /NODATA/.test(s)?'NO DATA':/UNABLETOCONNECT/.test(s)?'UNABLE TO CONNECT':/CANERROR|BUSERROR/.test(s)?'BUS ERROR':/\?/.test(s)?'?':''};
+
+async function init(){
+ msg='Waking up the dongle…';draw();
+ await send('ATZ',6);await sleep(600);
+ for(const c of ['ATE0','ATL0','ATS0','ATH0','ATAT1'])await send(c);
+ await send('ATSP0');
+ msg='Talking to the car (this can take 10 seconds the first time)…';draw();
+ let r=await send('0100',12);
+ if(errText(r)==='UNABLE TO CONNECT'||!bytesFor(r,'41','00')){r=await send('0100',12)}
+ const b=bytesFor(r,'41','00');
+ if(!b)throw new Error(errText(r)==='UNABLE TO CONNECT'?'The dongle is on, but the car didn\'t answer. Turn the key to ON (or start the engine) and try again.':'The car didn\'t answer the dongle. Check that the key is on and the dongle is pushed all the way in.');
+ supported=new Set();const add=(base,bb)=>{bb.slice(0,4).forEach((x,i)=>{for(let k=0;k<8;k++)if(x&(0x80>>k))supported.add((base+i*8+k+1).toString(16).toUpperCase().padStart(2,'0'))})};
+ add(0,b);
+ if(supported.has('20')){const b2=bytesFor(await send('0120'),'41','20');if(b2){add(0x20,b2);if(supported.has('40')){const b3=bytesFor(await send('0140'),'41','40');if(b3)add(0x40,b3)}}}
+ const dp=(await send('ATDPN')).replace(/[^0-9A-F]/gi,'').toUpperCase();protoCAN=!dp||/^A?[6-9AB]/.test(dp);
+ await readMil();
+ msg='';
+}
+async function readMil(){const b=bytesFor(await send('0101'),'41','01');mil=b?{on:!!(b[0]&0x80),count:b[0]&0x7f}:null}
+function decodeDTC(a,b){if(!(a|b))return null;const L='PCBU'[a>>6];return L+((a>>4)&3)+(a&15).toString(16).toUpperCase()+b.toString(16).toUpperCase().padStart(2,'0')}
+async function readCodes(){
+ const out={stored:[],pending:[]};
+ for(const [m,key] of [['03','stored'],['07','pending']]){
+  const r=await send(m,6);const resp=(parseInt(m)+40).toString();
+  for(const l of lines(r)){const i=l.indexOf(resp);if(i<0)continue;let hex=l.slice(i+2);if(protoCAN)hex=hex.slice(2);
+   for(let j=0;j+3<hex.length;j+=4){const c=decodeDTC(parseInt(hex.substr(j,2),16),parseInt(hex.substr(j+2,2),16));if(c&&!out[key].includes(c))out[key].push(c)}}
+ }
+ await readMil();return out;
+}
+
+/* ---------- demo engine (no dongle) ---------- */
+let demoFault='good',dt=0;
+function demo(cmd){
+ dt+=0.25;const leak=demoFault==='leak',w=x=>x+(Math.random()-.5)*x*0.03;
+ const H=n=>Math.max(0,Math.min(255,Math.round(n))).toString(16).toUpperCase().padStart(2,'0');
+ const H2=n=>{n=Math.max(0,Math.round(n));return H(n>>8)+H(n&255)};
+ const c=cmd.toUpperCase();
+ if(c.startsWith('AT'))return Promise.resolve(c==='ATZ'?'ELM327 v1.5\r\r>':c==='ATDPN'?'A6':'OK');
+ const rpm=w(leak?760:700),stft=leak?14+Math.sin(dt)*4:Math.sin(dt*1.7)*3,ltft=leak?17:2.3;
+ const o2=leak?0.18+Math.random()*0.12:0.45+0.4*Math.sin(dt*2.3);
+ const map={'00':'9FBF9011','20':'00000001','40':'40000000','01':(leak?'81':'00')+'076500',
+  '0C':H2(rpm*4),'05':H(93+40),'06':H(stft*128/100+128),'07':H(ltft*128/100+128),'08':H((stft-1)*128/100+128),'09':H((ltft+1.5)*128/100+128),
+  '04':H(w(leak?24:21)*2.55),'10':H2(w(leak?2.6:3.1)*100),'0B':H(w(leak?36:30)),'11':H(w(14)*2.55),'0E':H((w(10)+64)*2),'0F':H(28+40),'14':H(o2*200)+'FF','42':H2(w(14.2)*1000),'0D':'00'};
+ if(c==='03')return Promise.resolve(leak?'43010171':'4300');
+ if(c==='07')return Promise.resolve(leak?'47010174':'4700');
+ if(c==='04'){demoFault='good';return Promise.resolve('44')}
+ const pid=c.slice(2);if(c.startsWith('01')&&map[pid]!=null)return Promise.resolve('41'+pid+map[pid]);
+ return Promise.resolve('NO DATA');
+}
+
+/* ---------- polling ---------- */
+let showList=['0C','05','06','07','08','09','04','10','0B','11','14','42','0E','0F','0D'];
+async function poll(){
+ if(busy)return;busy=true;stopPoll=false;
+ try{
+  while(!stopPoll){
+   const list=showList.filter(p=>!supported||supported.has(p));
+   if(!list.length){msg='This car doesn\'t report any of these numbers over OBD-II.';draw();break}
+   for(const p of list){
+    if(stopPoll)break;
+    let r;try{r=await send('01'+p,2)}catch(e){if(mode!=='demo'){stopPoll=true;msg='Lost the dongle: '+(e.message||e);mode=null;draw();break}}
+    const b=bytesFor(r,'41',p);if(b){const v=byP[p].f(b);(live[p]=live[p]||[]).push({t:Date.now(),v});if(live[p].length>HIST)live[p].shift()}
+    if(mode==='demo')await sleep(35);
+   }
+   paint();
+  }
+ }finally{busy=false}
+}
+function stop(){stopPoll=true}
+
+/* ---------- UI ---------- */
+const spark=h=>{if(!h||h.length<2)return'';const v=h.map(x=>x.v),lo=Math.min(...v),hi=Math.max(...v),r=hi-lo||1;return`<svg viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="currentColor" stroke-width="1.6" points="${v.map((y,i)=>`${(i/(v.length-1)*100).toFixed(1)},${(22-(y-lo)/r*20).toFixed(1)}`).join(' ')}"/></svg>`};
+const LV={ok:'Normal',watch:'Check',bad:'Problem',info:''};
+function summary(){
+ const s=[];const t1=(val('06')||0)+(val('07')||0),t2=(val('08')||0)+(val('09')||0),has2=val('08')!=null;
+ if(!warmIdle())return '<p class="obd-sum">Let the engine warm up to about 180 °F and idle with everything off. The checks below work best at warm idle.</p>';
+ if(t1>10&&(!has2||t2>10))s.push('<b>Both banks lean at idle.</b> Something common to the whole engine: a vacuum leak (most common), low fuel pressure, or a MAF reading low. Raise the rpm to 2,500: if the trims come back toward 0, it\'s likely a vacuum leak.');
+ else if(t1<-10&&(!has2||t2<-10))s.push('<b>Both banks rich at idle.</b> Look at fuel pressure, leaking injectors, a purge valve stuck open, or a MAF reading high.');
+ else if(has2&&Math.abs(t1-t2)>10)s.push('<b>One bank is different from the other.</b> The problem is on one side: an intake leak on that side, an injector, or that bank\'s O2/A/F sensor.');
+ const bad=showList.filter(p=>live[p]&&judge(p,val(p))[0]==='bad').map(p=>byP[p].n);
+ if(bad.length)s.push('<b>Look at:</b> '+bad.join(', ')+'.');
+ if(!s.length)s.push('<b>Nothing stands out at warm idle.</b> Trims, load, MAF and MAP look normal. If there\'s a complaint, test under the condition where it happens (driving, cold start, load).');
+ return '<p class="obd-sum">'+s.join('<br>')+'</p>';
+}
+function tiles(){return showList.filter(p=>live[p]&&live[p].length).map(p=>{const x=byP[p],v=val(p),[lv,note]=judge(p,v);
+ return`<div class="obd-t obd-${lv}"><div class="obd-n">${esc(x.n)}</div><div class="obd-v">${v.toFixed(x.d)}<small>${esc(x.u)}</small></div>${lv!=='info'?`<span class="obd-l">${LV[lv]}</span>`:''}<div class="obd-s">${spark(live[p].slice(-40))}</div>${note?`<div class="obd-note">${esc(note)}</div>`:''}</div>`}).join('')}
+function paint(){const g=document.getElementById('obdTiles');if(!g)return;g.innerHTML=tiles()||'<p>Reading…</p>';const s=document.getElementById('obdSum');if(s)s.innerHTML=summary()}
+function codeHTML(){if(!codes)return'';const row=(c,k)=>`<li><button type="button" class="obd-code" data-code="${esc(c)}">${esc(c)}</button> <span class="obd-ck">${k}</span></li>`;
+ const all=[...codes.stored.map(c=>row(c,'stored')),...codes.pending.map(c=>row(c,'pending'))];
+ return`<div class="obd-codes"><p><b>Check engine light:</b> ${mil?mil.on?'ON':'off':'unknown'}${mil?` · ${mil.count} code${mil.count===1?'':'s'} stored`:''}</p>${all.length?`<ul>${all.join('')}</ul><p class="obd-small">Look each code up in the factory service information. A code tells you which test failed, not which part to replace. Tap a code to search this guide for it.</p>`:'<p>No engine codes stored or pending.</p>'}<p class="obd-small">These are engine (OBD-II) codes only. ABS, airbag and body codes need a scan tool.</p></div>`}
+function draw(){
+ const on=!!mode;
+ box.innerHTML=`<p>Plug a <b>Bluetooth LE</b> OBD-II dongle into the port under the dash, turn the key on, then connect. You'll see live engine numbers with plain notes on what's normal.</p>
+ ${on?`<p class="obd-stat">● Connected: ${esc(dongle)}${mode==='demo'?` <select id="obdFault" aria-label="Demo engine"><option value="good"${demoFault==='good'?' selected':''}>Good engine</option><option value="leak"${demoFault==='leak'?' selected':''}>Vacuum leak (P0171)</option></select>`:''}</p>
+  <div class="obd-btns"><button type="button" id="obdCodes">Read codes</button><button type="button" id="obdClear" class="sec">Clear codes</button><button type="button" id="obdSnap" class="sec">Add to report</button><button type="button" id="obdOff" class="sec">Disconnect</button></div>
+  ${msg?`<p class="obd-msg">${esc(msg)}</p>`:''}${codeHTML()}<div id="obdSum">${summary()}</div><div class="obd-grid" id="obdTiles">${tiles()}</div>`
+ :`<div class="obd-btns">${NATIVE?`<button type="button" id="obdScan" class="pri">${scanning?'Searching…':'Find my dongle'}</button>`:''}<button type="button" id="obdDemo" class="${NATIVE?'sec':'pri'}">Try the demo (no dongle)</button></div>
+  ${msg?`<p class="obd-msg">${esc(msg)}</p>`:''}
+  ${devices.length?`<p class="obd-small">Tap your dongle:</p><div class="obd-dev">${devices.sort((a,b)=>(b.likely-a.likely)||(b.rssi-a.rssi)).map(d=>`<button type="button" data-id="${esc(d.id)}">${esc(d.name)}${d.likely?' <span class="obd-ck">OBD</span>':''}</button>`).join('')}</div>`:''}
+  ${NATIVE?'':'<p class="obd-small">Connecting a real dongle works in the iPhone and iPad app.</p>'}
+  <details class="obd-help"><summary>Which dongles work?</summary><p>Bluetooth <b>LE</b> ELM327-type dongles, such as Vgate iCar Pro BLE, Veepeak OBDCheck BLE, OBDLink CX and LELink. Older "classic Bluetooth" dongles that pair in iPhone Settings can't connect to any iPhone app, because Apple doesn't allow it. Don't pair it in Settings: connect from here.</p><p>Wi-Fi dongles aren't supported yet. Unplug the dongle when you're done so it can't drain the battery.</p></details>`}`;
+}
+box.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.code){const q=document.getElementById('q');if(q){q.value=b.dataset.code;q.dispatchEvent(new Event('input',{bubbles:true}));q.scrollIntoView({block:'start'})}return}
+ if(b.id==='obdDemo'){mode='demo';dongle='Demo engine (pretend car)';live={};msg='';codes=null;try{await init()}catch(_){}draw();poll();return}
+ if(b.id==='obdScan'){msg='';devices=[];scanning=true;draw();try{const r=await Obd.scan();if(r&&r.state&&r.state!=='on'){scanning=false;msg=r.state==='off'?'Bluetooth is off. Turn it on in Control Center.':r.state==='unauthorized'?'Bluetooth permission is off. Turn it on in Settings > Basic Diag > Bluetooth.':'Bluetooth isn\'t available on this device.'}else{setTimeout(()=>{if(scanning&&!mode){scanning=false;Obd.stopScan();if(!devices.length)msg='No dongles found. Make sure it\'s plugged in and the key is on. Some dongles have a button to wake them.';draw()}},12000)}}catch(err){scanning=false;msg=String(err.message||err)}draw();return}
+ if(b.dataset.id){scanning=false;try{await Obd.stopScan()}catch(_){}msg='Connecting…';draw();
+  try{const r=await Obd.connect({id:b.dataset.id});mode='ble';dongle=(r&&r.name)||b.textContent;live={};codes=null;draw();await init();draw();poll()}catch(err){mode=null;msg=String(err.message||err);try{Obd.disconnect()}catch(_){}draw()}return}
+ if(b.id==='obdOff'){stop();if(mode==='ble'){try{await Obd.disconnect()}catch(_){}}mode=null;msg='';draw();return}
+ if(b.id==='obdCodes'){stop();while(busy)await sleep(50);msg='Reading codes…';draw();try{codes=await readCodes();msg=''}catch(err){msg='Couldn\'t read codes: '+(err.message||err)}draw();poll();return}
+ if(b.id==='obdClear'){if(!confirm('Clear engine codes?\n\nThis also erases freeze frame data and resets the readiness monitors, so the car may not pass an emissions test until it has been driven. Write the codes down first.\n\nKey on, engine off.'))return;stop();while(busy)await sleep(50);await send('04',6);codes=await readCodes();msg='Codes cleared.';draw();poll();return}
+ if(b.id==='obdSnap'){const n=document.getElementById('crNotes');const lines2=showList.filter(p=>live[p]&&live[p].length).map(p=>`${byP[p].n}: ${val(p).toFixed(byP[p].d)} ${byP[p].u}`);const cds=codes?[...codes.stored,...codes.pending]:[];
+  const txt=`Live data (${new Date().toLocaleString()}):\n${lines2.join('\n')}${cds.length?`\nCodes: ${cds.join(', ')}`:''}`;
+  if(n){n.value=(n.value?n.value+'\n\n':'')+txt;n.dispatchEvent(new Event('input',{bubbles:true}));msg='Added to the customer report notes (Calculators > Customer test report).'}else msg='Couldn\'t find the report.';const m=box.querySelector('.obd-msg');if(m)m.textContent=msg;else draw();return}
+});
+box.addEventListener('change',e=>{if(e.target.id==='obdFault'){demoFault=e.target.value;live={};codes=null;paint()}});
+if(Obd){Obd.addListener('device',d=>{if(!devices.some(x=>x.id===d.id)){devices.push(d);if(!mode)draw()}});
+ Obd.addListener('disconnected',()=>{if(mode==='ble'){stop();mode=null;msg='The dongle disconnected.';draw()}})}
+/* stop polling when the card is closed or the app is in the background; start again when it's back */
+const card=box.closest('details');
+const vis=()=>{const shown=card&&card.open&&card.offsetParent!==null&&document.visibilityState==='visible';if(!shown)stop();else if(mode&&!busy)poll()};
+if(card)card.addEventListener('toggle',vis);document.addEventListener('visibilitychange',vis);window.addEventListener('hashchange',()=>setTimeout(vis,50));
+window.BDCObd={demo:f=>{demoFault=f||'good'},state:()=>({mode,live,codes,supported:supported&&[...supported]})};
+draw();
+})();
