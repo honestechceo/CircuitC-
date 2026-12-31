@@ -1,6 +1,6 @@
 /* Basic Diag Companion: guided diagnosis sessions.
-   Inlined into index.html at the end of the page (see scripts/inline-guided.py).
-   Edit here, then run: python3 scripts/inline-guided.py */
+   Inlined into index.html at the end of the page (see scripts/inline-modules.py).
+   Edit here, then run: python3 scripts/inline-modules.py */
 (()=>{
 const $=id=>document.getElementById(id);
 const box=$('gsBox');if(!box)return;
@@ -153,8 +153,7 @@ function toReport(rec){const set=(id,v)=>{const el=$(id);if(!el)return;el.value=
  location.hash='#calc';
  setTimeout(()=>{const d=$('crRest')&&$('crRest').closest('details');if(d){d.open=true;const top=(document.querySelector('header.top')||{getBoundingClientRect:()=>({bottom:0})}).getBoundingClientRect().bottom;window.scrollTo({top:scrollY+d.getBoundingClientRect().top-top-8})}},300);
 }
-function say(t){try{if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/V⎓/g,'DC volts').replace(/V~/g,'AC volts').replace(/Ω/g,' ohms').replace(/ mA/g,' milliamps').replace(/(\d) V\b/g,'$1 volts'));u.rate=1;speechSynthesis.speak(u)}catch(e){}}
-window.BDCSay=say;
+function say(t){if(window.BDCBay&&BDCBay.say)return BDCBay.say(t);try{if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/V⎓/g,'DC volts').replace(/V~/g,'AC volts').replace(/Ω/g,' ohms').replace(/ mA/g,' milliamps').replace(/(\d) V\b/g,'$1 volts'));u.rate=1;speechSynthesis.speak(u)}catch(e){}}
 window.addEventListener('hashchange',()=>{if(location.hash==='#diagnose'&&mode==='result')menu()});
 window.BDCPro&&BDCPro.onChange&&BDCPro.onChange(()=>{if(mode==='menu')menu()});
 menu();
