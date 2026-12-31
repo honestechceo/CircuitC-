@@ -36,7 +36,7 @@ GUIDED DIAGNOSIS
 Type your readings as you test. The app tells you if each one is good and what to test next: battery and charging, parasitic draw, no crank, a part that doesn't work, CAN bus and fuel trims. Results drop straight into a customer report.
 
 LIVE DATA FROM A BLUETOOTH OBD DONGLE
-Connect a Bluetooth LE ELM327-type dongle to see rpm, coolant temp, fuel trims, load, MAF, MAP, O2 and voltage, each with a plain note on what's normal at warm idle. It reads the VIN and looks up the model, engine and recalls, then shows codes, freeze frame, emissions readiness and misfire counts by cylinder. Record a test drive and graph it. A demo engine lets you try it without a dongle.
+Connect a Bluetooth LE ELM327-type dongle to see rpm, coolant temp, fuel trims, load, MAF, MAP, O2 and voltage, each with a plain note on what's normal at warm idle. It reads the VIN and looks up the model, engine, recalls and the most common owner complaints, then shows codes, freeze frame, emissions readiness and misfire counts by cylinder. Run a cranking test, or record a test drive and graph it. A demo engine lets you try it without a dongle.
 
 WHICH METER SETTING?
 16 common measurements: the dial setting, which jacks, where each lead goes, and what a good reading looks like.
@@ -60,7 +60,7 @@ LEARN AND PRACTICE
 ASE-style A6, A8 and L1 practice tests (144 questions, every answer explained, weak-spot review), circuit and CAN simulators, an oscilloscope academy, a case library and learning paths.
 
 BUILT FOR THE BAY
-Bay mode gives big glove-friendly buttons, high contrast, steps read out loud and the screen kept on. A flag-hours tracker shows flat-rate techs their weekly hours, efficiency and real hourly pay. Home Screen and Lock Screen widgets jump straight to a test, live data or a report. Works offline.
+A draw test sleep timer alerts you when the modules should be asleep. Bay mode gives big glove-friendly buttons, high contrast, steps read out loud and the screen kept on. A flag-hours tracker shows flat-rate techs their weekly hours, efficiency and real hourly pay. Home Screen and Lock Screen widgets jump straight to a test, live data or a report. Works offline.
 
 FREE: every test, symptom path, spec, safety card and calculator, the meter picker, the glossary and the battery guided session. Plus 3 customer reports, 1 saved case and a 10-question quiz.
 
@@ -77,12 +77,12 @@ First release.
 
 ## App Privacy (Data Types)
 
-Answer **"No, we do not collect data from this app."** The result is "Data Not Collected." Nothing is sent off the device; cases and backups stay in the app's own storage.
+Answer **"No, we do not collect data from this app."** The result is "Data Not Collected." Nothing is sent to Honestech; cases, reports, invoices and backups stay in the app's own storage. The only thing that leaves the device is the VIN (plus the year, make and model it returns), sent straight to NHTSA's free public database when an OBD dongle is connected, to look up the model, recalls and owner complaints. That's a lookup to answer the request, not data collection by the developer, and the privacy policy says so.
 
 ## App Review notes (App Review Information → Notes)
 
 ```
-No sign-in is needed. Everything works offline.
+No sign-in is needed. Everything works offline except the optional VIN lookup, which uses NHTSA's free public vehicle database (vpic.nhtsa.dot.gov and api.nhtsa.gov).
 
 Native iPhone features to try:
 1) Home → Vehicle cases: use "Upload wiring diagram image or PDF" to choose a photo, take one with the camera, or pick a PDF (camera/photo permission prompts appear). Tap the diagram to place test points, add a measurement, then tap "Save case".
@@ -90,12 +90,14 @@ Native iPhone features to try:
 3) "Print report / PDF" opens the iOS print sheet, where the report can also be shared as a PDF.
 4) Saved cases are backed up automatically to the app's own on-device storage and restored if web storage is cleared.
 5) Light haptic feedback on taps.
-6) Bluetooth: Home → Live data → "Live data from a Bluetooth OBD dongle" (Pro). It connects to Bluetooth LE ELM327-type OBD-II dongles (Bluetooth permission prompt appears on "Find my dongle"). Without a dongle, tap "Try the demo (no dongle)" to see the live data screen, read codes and clear codes against a simulated engine.
+6) Bluetooth: Home → Live data → "Live data from a Bluetooth OBD dongle" (Pro). It connects to Bluetooth LE ELM327-type OBD-II dongles (Bluetooth permission prompt appears on "Find my dongle"). Without a dongle, tap "Try the demo (no dongle)" to see the live data screen, read codes and clear codes against a simulated engine. In the demo, the vehicle box shows the decoded VIN, recalls and owner complaints; "Cranking test" and "Misfire counts" also work; the demo menu switches between a good engine, a vacuum leak and a misfire.
 7) Home Screen and Lock Screen widgets: long-press the Home Screen → + → Basic Diag. Each button opens that screen in the app.
 8) iPad: works in every orientation and in Split View. Apple Pencil draws on the wiring diagram while a finger pans and zooms.
-9) In-app purchase "Basic Diag Pro" (com.honestech.basicdiag.pro, non-consumable). To see the paywall: Calculators → Customer test report → Print 4 reports for different vehicles, or Learn → open "Interactive circuit simulator". "Restore purchase" is on the paywall and in Home → Getting started → Basic Diag Pro.
+9) Local notifications: Calculators → "Draw test sleep timer" → pick a time. The notification permission prompt appears on the first start; the alert arrives when the timer ends, even with the app in the background.
+10) Optional shop tools: Settings, Pro & support → Shop tools turns on Estimates & invoices in Calculators (off by default).
+11) In-app purchase "Basic Diag Pro" (com.honestech.basicdiag.pro, non-consumable). To see the paywall: Calculators → Customer test report → Print 4 reports for different vehicles, or Learn → open "Interactive circuit simulator". "Restore purchase" is on the paywall and in Home → Settings, Pro & support.
 
-Content is educational reference material for professional automotive technicians. A safety notice appears on first launch.
+Content is educational reference material for professional automotive technicians. A safety and use-at-your-own-risk notice appears on first launch.
 ```
 
 ## Screenshots
