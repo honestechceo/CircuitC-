@@ -20,56 +20,55 @@ Copy these fields into App Store Connect (My Apps → Basic Diag Companion → A
 ## Keywords (max 100 characters, commas, no spaces after commas)
 
 ```
-mechanic,technician,automotive,voltage drop,parasitic,wiring,relay,CAN bus,multimeter,short,fuse
+mechanic,technician,automotive,voltage drop,parasitic,wiring,relay,CAN bus,multimeter,OBD,fuel trim
 ```
 
 ## Promotional text (max 170, can be changed any time without review)
 
-Electrical diagnosis made simple: step-by-step tests, a meter setup guide, symptom paths, specs and customer test reports for automotive technicians.
+Guided electrical diagnosis, Bluetooth OBD live data, scope patterns, ASE practice and customer reports. Built for the bay, written for new techs.
 
 ## Description
 
 ```
-Basic Diag Companion is a pocket electrical diagnostic guide for automotive technicians, written so even a brand-new tech can follow it. Pick the right test, set up your meter, place your leads correctly, and know what a good reading looks like.
+Basic Diag Companion is a pocket diagnostic guide for automotive technicians, written so even a brand-new tech can follow it. Pick the right test, set up your meter, place your leads, and know what a good reading looks like. Tests, symptom paths and safety cards are also in Spanish.
 
-START HERE
-New to electrical work? Two Start Here cards explain the basics (power, path, load and ground) and how to use a multimeter. Tap any underlined word for a plain-English definition, anywhere in the app.
+GUIDED DIAGNOSIS
+Type your readings as you test. The app tells you if each one is good and what to test next: battery and charging, parasitic draw, no crank, a part that doesn't work, CAN bus and fuel trims. Results drop straight into a customer report.
+
+LIVE DATA FROM A BLUETOOTH OBD DONGLE
+Connect a Bluetooth LE ELM327-type dongle to see rpm, coolant temp, fuel trims, load, MAF, MAP, O2 and voltage, each with a plain note on what's normal at warm idle. Read and clear engine codes. A demo engine lets you try it without a dongle.
 
 WHICH METER SETTING?
-Pick what you want to measure and the app shows the dial setting, which jacks to use, where the red and black leads go, what the circuit should be doing, and what a good reading looks like. 16 common measurements, from voltage drop to fuse millivolts to CAN resistance.
+16 common measurements: the dial setting, which jacks, where each lead goes, and what a good reading looks like.
 
-ELECTRICAL TESTS
-Step-by-step procedures, each with an "In plain words" summary, the tools you need, good and problem readings, and a pro tip: voltage drop, short to ground, open circuit, short to power, grounds, parasitic draw (plus how to fix the draw once you find it), relays, 3-wire sensors, CAN bus, battery and charging, starter circuits, intermittent faults and resistance checks.
+ELECTRICAL TESTS AND SYMPTOM PATHS
+Voltage drop, shorts, opens, grounds, parasitic draw (and how to fix it), relays, sensors, CAN bus, charging, starting and intermittent faults. Start from the complaint and work cheapest-first: battery dies overnight, fuse keeps blowing, no crank, U-codes, lights, windows, fans, fuel pump, plus noise, drivetrain, tire and alignment worksheets.
 
-FUEL TRIMS, O2 AND A/F SENSORS
-Learn how and when to read short- and long-term fuel trims, what each pattern points to (vacuum leak, MAF, fuel delivery, one bank or both), and how to test O2 and wideband A/F sensors. Includes a lean/rich code (P0171–P0175) symptom path.
+FUEL TRIMS, O2, A/F AND DATA LISTS
+How to read trims and what each pattern means. Normal data list values, what problems look like, knock and misfire data, a Lexus/Toyota Techstream list with Active Tests, and the same data by its name at each maker.
 
-COMPONENT TESTS AND WIRE REPAIR
-Wheel speed sensors, crank and cam sensors, fuel injectors, ignition coils, solenoids and motors. Plus the right way to splice a wire, release and re-pin terminals, check terminal tension, and repair CAN twisted-pair wiring.
-
-SYMPTOM PATHS
-Start from the complaint and work cheapest-and-fastest first: part doesn't work, fuse keeps blowing, battery dies overnight, dim or slow, click/no crank, U-codes, lights, power windows, blower motor, cooling fan, horn, fuel pump, plus engine noise, drivetrain, tire, alignment, suspension and rattle worksheets.
-
-SPECS AND CALCULATORS
-Battery state of charge, charging and cranking values, voltage drop limits, draw limits, common draw causes and fixes, relay and OBD-II pinouts, fuse colors, wire color codes and a fuse millivolt-to-milliamp table. Calculators for Ohm's law, voltage drop pass/fail, fuse mV to current draw, time until a draw causes a no-start, and wire gauge.
+SCOPE PATTERN LIBRARY
+Good and bad waveforms side by side: crank and cam sensors, injectors, secondary ignition, CAN and alternator ripple.
 
 CUSTOMER TEST REPORT
-Enter your battery, charging, draw and voltage drop readings. Each one is checked against normal ranges as you type, and you get a clean report with your shop name to print, save as a PDF, or text to the customer. Pro adds your shop logo and signature.
-
-LEARN AND PRACTICE
-Practice safely with a relay workbench, circuit and CAN network simulators, an oscilloscope academy, a no-start assistant, freeze frame and scan data guides, a case library, learning paths, and a 90-question practice quiz that explains every answer.
+Readings are checked as you type. Add recommended repairs with prices, photos, a QR code to your shop, plus your logo and signature. Print, save as a PDF or text it.
 
 VEHICLE CASE WORKSPACE
-Import a wiring diagram photo or PDF page you're authorized to use. Mark test points with a precision magnifier, trace wires in any color, add notes and attach connector photos. Log measurements and get next-check suggestions. Everything stays on your device, with an automatic on-device backup.
+Import a wiring diagram photo or PDF you're authorized to use. Mark test points with a precision magnifier, trace wires in any color, add notes and connector photos. On iPad, draw with Apple Pencil.
 
-FREE: every test, symptom path, spec, safety card and calculator, the meter setting picker and the glossary. Plus 3 customer reports, 1 saved case, a 10-question quiz and lesson 1 of the Academy to try.
+LEARN AND PRACTICE
+ASE-style A6, A8 and L1 practice tests (144 questions, every answer explained, weak-spot review), circuit and CAN simulators, an oscilloscope academy, a case library and learning paths.
 
-BASIC DIAG PRO (one-time purchase, no subscription): unlimited customer reports with your logo and signature, every tool marked Pro, unlimited saved cases, every quiz length and glossary flashcards.
+BUILT FOR THE BAY
+Bay mode gives big glove-friendly buttons, high contrast, steps read out loud and the screen kept on. Home Screen and Lock Screen widgets jump straight to a test, live data or a report. Works offline.
 
-• Works offline: nothing to download in the bay
-• No account, no ads, no tracking
+FREE: every test, symptom path, spec, safety card and calculator, the meter picker, the glossary and the battery guided session. Plus 3 customer reports, 1 saved case and a 10-question quiz.
 
-Basic Diag Companion gives general educational guidance, not manufacturer repair information. Always verify specifications and procedures with OEM service information. Never probe airbag (SRS) circuits, and leave high-voltage hybrid/EV systems to trained, equipped technicians.
+BASIC DIAG PRO (one-time purchase, no subscription): unlimited reports with your logo, signature, photos and QR code, every guided session, Bluetooth live data, every tool marked Pro, unlimited saved cases and full ASE practice.
+
+No account, no ads, no tracking.
+
+Basic Diag Companion gives general educational guidance, not manufacturer repair information. Always verify specifications with OEM service information. Never probe airbag (SRS) circuits, and leave high-voltage hybrid/EV systems to trained, equipped technicians.
 ```
 
 ## What's New (version 1.0)
@@ -91,7 +90,10 @@ Native iPhone features to try:
 3) "Print report / PDF" opens the iOS print sheet, where the report can also be shared as a PDF.
 4) Saved cases are backed up automatically to the app's own on-device storage and restored if web storage is cleared.
 5) Light haptic feedback on taps.
-6) In-app purchase "Basic Diag Pro" (com.honestech.basicdiag.pro, non-consumable). To see the paywall: Calculators → Customer test report → Print 4 reports for different vehicles, or Learn → open "Interactive circuit simulator". "Restore purchase" is on the paywall and in Home → Getting started → Basic Diag Pro.
+6) Bluetooth: Home → Live data → "Live data from a Bluetooth OBD dongle" (Pro). It connects to Bluetooth LE ELM327-type OBD-II dongles (Bluetooth permission prompt appears on "Find my dongle"). Without a dongle, tap "Try the demo (no dongle)" to see the live data screen, read codes and clear codes against a simulated engine.
+7) Home Screen and Lock Screen widgets: long-press the Home Screen → + → Basic Diag. Each button opens that screen in the app.
+8) iPad: works in every orientation and in Split View. Apple Pencil draws on the wiring diagram while a finger pans and zooms.
+9) In-app purchase "Basic Diag Pro" (com.honestech.basicdiag.pro, non-consumable). To see the paywall: Calculators → Customer test report → Print 4 reports for different vehicles, or Learn → open "Interactive circuit simulator". "Restore purchase" is on the paywall and in Home → Getting started → Basic Diag Pro.
 
 Content is educational reference material for professional automotive technicians. A safety notice appears on first launch.
 ```
