@@ -38,6 +38,8 @@ p["CFBundleDisplayName"] = "Basic Diag"
 p["CFBundleShortVersionString"] = "$(MARKETING_VERSION)"
 p["CFBundleVersion"] = "$(CURRENT_PROJECT_VERSION)"
 p["ITSAppUsesNonExemptEncryption"] = False
+# English and Spanish, so a Spanish iPhone reports "es" to the web view and the app opens in Spanish
+p["CFBundleLocalizations"] = ["en", "es"]
 p["UISupportedInterfaceOrientations"] = ["UIInterfaceOrientationPortrait",
                                          "UIInterfaceOrientationLandscapeLeft", "UIInterfaceOrientationLandscapeRight"]
 p["UIStatusBarStyle"] = "UIStatusBarStyleLightContent"
